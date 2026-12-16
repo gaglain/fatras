@@ -13,6 +13,8 @@ export type FieldType =
   | 'url'
   | 'rating'
   | 'file'
+  | 'date_poll'
+  | 'media_review'
   | 'heading'
   | 'paragraph';
 
@@ -34,6 +36,9 @@ export interface FormField {
   max?: number;
   maxLength?: number;
   acceptedFileTypes?: string[];
+  /** media_review: the video or audio people comment on (file link or YouTube link). */
+  mediaUrl?: string;
+  mediaKind?: 'audio' | 'video';
   width?: 'full' | 'half';
   conditionalRules?: ConditionalRule[];
   conditionalAction?: 'show' | 'hide';

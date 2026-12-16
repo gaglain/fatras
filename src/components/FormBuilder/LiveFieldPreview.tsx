@@ -4,6 +4,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Upload } from 'lucide-react';
 import { FormField } from './types';
+import { DatePollField } from './DatePollField';
+import { pollSlots } from './surveyValues';
+import { PlayCircle } from 'lucide-react';
 
 export const LiveFieldPreview: React.FC<{ field: FormField }> = ({ field }) => {
   const inputClass = 'w-full pointer-events-none';
@@ -14,6 +17,23 @@ export const LiveFieldPreview: React.FC<{ field: FormField }> = ({ field }) => {
 
   if (field.type === 'paragraph') {
     return <p className="text-sm leading-relaxed text-muted-foreground">{field.description || 'Texte de paragraphe...'}</p>;
+  }
+
+  if (field.type === 'date_poll') {
+    return pollSlots(field).length
+      ? <DatePollField field={field} value={undefined} onChange={() => undefined} disabled />
+      : <p className="text-xs text-muted-foreground">Ajoutez des dates dans le panneau de droite.</p>;
+  }
+
+  if (field.type === 'media_review') {
+    return (
+      <div className="rounded-lg border-2 border-dashed border-border bg-muted/20 p-6 text-center pointer-events-none">
+        <PlayCircle className="mx-auto h-6 w-6 text-muted-foreground mb-1" />
+        <p className="text-xs text-muted-foreground break-all">
+          {field.mediaUrl ? `Commentaires minutés sur : ${field.mediaUrl}` : 'Choisissez une vidéo ou un audio dans le panneau de droite'}
+        </p>
+      </div>
+    );
   }
 
   if (field.type === 'rating') {

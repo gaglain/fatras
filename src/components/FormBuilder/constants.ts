@@ -1,7 +1,7 @@
 import React from 'react';
 import {
   Type, Mail, Phone, FileText, ListOrdered, CheckSquare, Circle,
-  Hash, Calendar, Clock, Link, Star, Upload, Heading, AlignLeft,
+  Hash, Calendar, Clock, Link, Star, Upload, Heading, AlignLeft, CalendarCheck, MessageSquareText,
 } from 'lucide-react';
 import { FieldType } from './types';
 
@@ -18,6 +18,8 @@ export const FIELD_TYPES: { type: FieldType; label: string; icon: React.ReactNod
   { type: 'time', label: 'Heure', icon: React.createElement(Clock, { className: 'h-4 w-4' }) },
   { type: 'url', label: 'URL', icon: React.createElement(Link, { className: 'h-4 w-4' }) },
   { type: 'rating', label: 'Évaluation', icon: React.createElement(Star, { className: 'h-4 w-4' }) },
+  { type: 'date_poll', label: 'Sondage de dates', icon: React.createElement(CalendarCheck, { className: 'h-4 w-4' }) },
+  { type: 'media_review', label: 'Vidéo / audio commenté', icon: React.createElement(MessageSquareText, { className: 'h-4 w-4' }) },
   { type: 'file', label: 'Fichier', icon: React.createElement(Upload, { className: 'h-4 w-4' }) },
   { type: 'heading', label: 'Titre', icon: React.createElement(Heading, { className: 'h-4 w-4' }) },
   { type: 'paragraph', label: 'Paragraphe', icon: React.createElement(AlignLeft, { className: 'h-4 w-4' }) },

@@ -14,6 +14,8 @@ import { FormRendererStepped } from './FormRendererStepped';
 import { FormThemeWrapper } from './FormThemeWrapper';
 import { evaluateFieldVisibility } from './conditionalLogic';
 import { FormThankYou } from './FormThankYou';
+import { DatePollField } from './DatePollField';
+import { MediaReviewField } from './MediaReviewField';
 
 interface FormRendererProps {
   form: FormData;
@@ -232,6 +234,12 @@ export const FormRenderer: React.FC<FormRendererProps> = ({ form, onSubmit }) =>
             ))}
           </div>
         );
+
+      case 'date_poll':
+        return <DatePollField field={field} value={formData[field.id]} onChange={(v) => updateFieldValue(field.id, v)} />;
+
+      case 'media_review':
+        return <MediaReviewField field={field} value={formData[field.id]} onChange={(v) => updateFieldValue(field.id, v)} />;
 
       case 'heading':
         return <h3 className="text-lg font-semibold">{field.label}</h3>;

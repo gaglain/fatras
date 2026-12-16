@@ -11,10 +11,13 @@ import { useAuth } from '@/hooks/useAuth';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
 import { fr } from 'date-fns/locale';
-import { Search, Eye, Trash2, Download, Mail, FileText } from 'lucide-react';
+import { Search, Eye, Trash2, Download, Mail, FileText, BarChart3, List } from 'lucide-react';
 import { FormData } from './types';
 import { useConfirm } from '@/components/ui/confirm-dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { useSearchParams } from 'react-router-dom';
+import { FormSummary } from './FormSummary';
+import { formatAnswer } from './surveyValues';
 
 interface FormSubmission {
   id: string;
@@ -36,6 +39,15 @@ export const FormSubmissions: React.FC<FormSubmissionsProps> = ({ forms }) => {
   const [selectedFormId, setSelectedFormId] = useState<string>('all');
   const [selectedSubmission, setSelectedSubmission] = useState<FormSubmission | null>(null);
   const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const view = searchParams.get('vue') === 'resume' ? 'resume' : 'liste';
+  const setView = (next: 'liste' | 'resume') =>
+    setSearchParams((prev) => {
+      const params = new URLSearchParams(prev);
+      if (next === 'resume') params.set('vue', 'resume');
+      else params.delete('vue');
+      return params;
+    }, { replace: true });
 
   useEffect(() => {
     if (user) {
@@ -111,8 +123,8 @@ export const FormSubmissions: React.FC<FormSubmissionsProps> = ({ forms }) => {
         form?.name || 'Inconnu',
         ...Array.from(allKeys).map(key => {
           const value = s.data?.[key];
-          if (Array.isArray(value)) return value.join(', ');
-          return value?.toString() || '';
+          if (value === undefined || value === null) return '';
+          return formatValue(value, s.form_id, key).replace(/"/g, '""');
         })
       ];
     });
@@ -152,13 +164,14 @@ export const FormSubmissions: React.FC<FormSubmissionsProps> = ({ forms }) => {
     return field?.label || fieldId;
   };
 
-  const formatValue = (value: any): string => {
-    if (value === null || value === undefined) return '-';
-    if (Array.isArray(value)) return value.join(', ');
-    if (typeof value === 'boolean') return value ? 'Oui' : 'Non';
-    if (typeof value === 'object') return JSON.stringify(value);
-    return String(value);
+  const formatValue = (value: any, formId?: string, fieldId?: string): string => {
+    const field = forms.find(f => f.id === formId)?.fields.find(f => f.id === fieldId);
+    return formatAnswer(field, value);
   };
+
+  const summaryForm = selectedFormId !== 'all'
+    ? forms.find(f => f.id === selectedFormId)
+    : forms.length === 1 ? forms[0] : undefined;
 
   return (
     <div className="space-y-6">
@@ -184,13 +197,35 @@ export const FormSubmissions: React.FC<FormSubmissionsProps> = ({ forms }) => {
             ))}
           </select>
         </div>
-        <Button variant="outline" onClick={exportToCSV}>
-          <Download className="h-4 w-4 mr-2" />
-          Exporter CSV
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <div className="inline-flex rounded-md border p-0.5" role="group" aria-label="Affichage des réponses">
+            <Button size="sm" variant={view === 'liste' ? 'default' : 'ghost'} aria-pressed={view === 'liste'} onClick={() => setView('liste')}>
+              <List className="h-4 w-4 mr-1.5" />Liste
+            </Button>
+            <Button size="sm" variant={view === 'resume' ? 'default' : 'ghost'} aria-pressed={view === 'resume'} onClick={() => setView('resume')}>
+              <BarChart3 className="h-4 w-4 mr-1.5" />Résumé
+            </Button>
+          </div>
+          <Button variant="outline" onClick={exportToCSV}>
+            <Download className="h-4 w-4 mr-2" />
+            Exporter CSV
+          </Button>
+        </div>
       </div>
 
-      <Card>
+      {view === 'resume' && (
+        loading ? (
+          <div className="text-center py-8">Chargement...</div>
+        ) : summaryForm ? (
+          <FormSummary form={summaryForm} submissions={submissions.filter(s => s.form_id === summaryForm.id)} />
+        ) : (
+          <div className="rounded-lg border border-dashed py-12 text-center text-muted-foreground">
+            Choisissez un formulaire dans la liste ci-dessus pour voir son résumé.
+          </div>
+        )
+      )}
+
+      {view === 'liste' && <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <FileText className="h-5 w-5" />
@@ -236,7 +271,7 @@ export const FormSubmissions: React.FC<FormSubmissionsProps> = ({ forms }) => {
                               <span className="text-muted-foreground">
                                 {getFieldLabel(submission.form_id, key)}:
                               </span>{' '}
-                              {formatValue(value)}
+                              {formatValue(value, submission.form_id, key)}
                               {previewData.indexOf([key, value]) < previewData.length - 1 ? ' | ' : ''}
                             </span>
                           ))}
@@ -271,7 +306,7 @@ export const FormSubmissions: React.FC<FormSubmissionsProps> = ({ forms }) => {
             </div>
           )}
         </CardContent>
-      </Card>
+      </Card>}
 
       {/* Submission Detail Dialog */}
       <Dialog open={!!selectedSubmission} onOpenChange={() => setSelectedSubmission(null)}>
@@ -299,7 +334,7 @@ export const FormSubmissions: React.FC<FormSubmissionsProps> = ({ forms }) => {
                       <Label className="text-muted-foreground text-xs uppercase">
                         {getFieldLabel(selectedSubmission.form_id, key)}
                       </Label>
-                      <p className="text-sm">{formatValue(value)}</p>
+                      <p className="text-sm whitespace-pre-wrap break-words">{formatValue(value, selectedSubmission.form_id, key).split(' | ').join('\n')}</p>
                     </div>
                   ))}
                 </div>

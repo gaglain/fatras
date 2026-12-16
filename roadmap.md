@@ -12,3 +12,9 @@
 - [x] Show delivery statuses, pagination and attempt errors from Resend.
 - [x] Replay failed events through Resend with confirmation and deduplicated analytics.
 - [x] Validate six tests, live replay receipt (HTTP 200), and isolated desktop/mobile rendering with actual provider data. Authenticated end-to-end checks are unavailable on this external Supabase project; no analytics row was found for the replayed event.
+## Surveys in forms
+
+- [x] Date poll field (Oui / Peut-être / Non per date) and timed comments on a video or audio, in both form layouts.
+- [x] Summary view of answers (counts, bars, averages, best date, comments on a timeline).
+- [ ] Participants see other people's date votes and timed comments on the public form.
+- [ ] Written summary of free-text answers generated on demand.

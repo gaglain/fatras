@@ -2,6 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { isSpam, fieldsText } from "../_shared/antispam.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { Resend } from "../_shared/resendClient.ts";
+import { formatAnswer, escapeHtml } from "./formatAnswer.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -230,7 +231,7 @@ serve(async (req: Request) => {
     const taskDescription =
       "Détails de la soumission:\n" +
       Object.entries(data)
-        .map(([k, v]) => `${getFieldLabel(k)}: ${String(v)}`)
+        .map(([k, v]) => `${getFieldLabel(k)}: ${formatAnswer(v)}`)
         .join("\n");
 
     const { error: taskError } = await supabase.from("tasks").insert({
@@ -264,8 +265,8 @@ serve(async (req: Request) => {
                   .map(
                     ([k, v]) => `
                   <tr>
-                    <td style="border: 1px solid #E5E7EB; padding: 8px; font-weight: 600; background: #F9FAFB;">${getFieldLabel(k)}</td>
-                    <td style="border: 1px solid #E5E7EB; padding: 8px;">${String(v)}</td>
+                    <td style="border: 1px solid #E5E7EB; padding: 8px; font-weight: 600; background: #F9FAFB;">${escapeHtml(getFieldLabel(k))}</td>
+                    <td style="border: 1px solid #E5E7EB; padding: 8px; white-space: pre-wrap;">${escapeHtml(formatAnswer(v))}</td>
                   </tr>`
                   )
                   .join("")}

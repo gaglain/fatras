@@ -5,6 +5,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { FormField } from './types';
+import { DatePollField } from './DatePollField';
+import { MediaReviewField } from './MediaReviewField';
 
 interface SteppedFieldRendererProps {
   field: FormField;
@@ -154,6 +156,12 @@ export const SteppedFieldRenderer: React.FC<SteppedFieldRendererProps> = ({
           ))}
         </div>
       );
+
+    case 'date_poll':
+      return <DatePollField field={field} value={value} onChange={(v) => onChange(field.id, v)} />;
+
+    case 'media_review':
+      return <MediaReviewField field={field} value={value} onChange={(v) => onChange(field.id, v)} />;
 
     default:
       return null;

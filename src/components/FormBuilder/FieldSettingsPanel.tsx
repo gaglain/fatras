@@ -56,10 +56,12 @@ export const FieldSettingsPanel: React.FC<FieldSettingsPanelProps> = ({
 
                 {!['heading', 'paragraph'].includes(selectedField.type) && (
                   <>
-                    <div>
-                      <Label className="text-xs">Placeholder</Label>
-                      <Input value={selectedField.placeholder || ''} onChange={(e) => updateField(selectedField.id, { placeholder: e.target.value })} />
-                    </div>
+                    {selectedField.type !== 'date_poll' && (
+                      <div>
+                        <Label className="text-xs">Placeholder</Label>
+                        <Input value={selectedField.placeholder || ''} onChange={(e) => updateField(selectedField.id, { placeholder: e.target.value })} />
+                      </div>
+                    )}
                     <div>
                       <Label className="text-xs">Description (aide)</Label>
                       <Textarea value={selectedField.description || ''} onChange={(e) => updateField(selectedField.id, { description: e.target.value })} rows={2} />
@@ -105,6 +107,56 @@ export const FieldSettingsPanel: React.FC<FieldSettingsPanelProps> = ({
                   <div>
                     <Label className="text-xs">Longueur max</Label>
                     <Input type="number" value={selectedField.maxLength || ''} onChange={(e) => updateField(selectedField.id, { maxLength: Number(e.target.value) })} />
+                  </div>
+                )}
+
+                {selectedField.type === 'date_poll' && (
+                  <div>
+                    <div className="mb-2 flex items-center justify-between">
+                      <Label className="text-xs">Dates proposées</Label>
+                      <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => updateField(selectedField.id, { options: [...(selectedField.options || []), ''] })}>
+                        <Plus className="h-3 w-3 mr-1" /> Ajouter
+                      </Button>
+                    </div>
+                    <div className="space-y-1.5">
+                      {(selectedField.options || []).map((slot, i) => {
+                        const [day = '', time = ''] = slot.split('T');
+                        const setSlot = (d: string, t: string) => {
+                          const next = [...(selectedField.options || [])];
+                          next[i] = d ? (t ? `${d}T${t}` : d) : '';
+                          updateField(selectedField.id, { options: next });
+                        };
+                        return (
+                          <div key={i} className="flex gap-1">
+                            <Input type="date" aria-label={`Date ${i + 1}`} value={day} onChange={(e) => setSlot(e.target.value, time)} className="h-8 min-w-0 flex-1 text-xs" />
+                            <Input type="time" aria-label={`Heure ${i + 1} (facultatif)`} value={time} onChange={(e) => setSlot(day, e.target.value)} disabled={!day} className="h-8 w-24 text-xs" />
+                            <Button size="icon" variant="ghost" className="shrink-0 h-8 w-8" aria-label="Retirer cette date" onClick={() => removeOption(selectedField.id, i)}>
+                              <Trash2 className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <p className="mt-2 text-[11px] text-muted-foreground">L'heure est facultative. Chaque personne répond Oui, Peut-être ou Non pour chaque date.</p>
+                  </div>
+                )}
+
+                {selectedField.type === 'media_review' && (
+                  <div className="space-y-2">
+                    <Label className="text-xs">Vidéo ou audio à commenter</Label>
+                    <Input
+                      value={selectedField.mediaUrl || ''}
+                      onChange={(e) => updateField(selectedField.id, { mediaUrl: e.target.value.trim(), mediaKind: undefined })}
+                      placeholder="Lien YouTube ou lien d'un fichier"
+                      className="text-xs"
+                    />
+                    <ImageGalleryPicker
+                      onSelect={(url, type) => updateField(selectedField.id, { mediaUrl: url, mediaKind: type === 'audio' ? 'audio' : 'video' })}
+                      selectedUrl={selectedField.mediaUrl}
+                      buttonText="Choisir dans la médiathèque"
+                      acceptedTypes={['video', 'audio']}
+                    />
+                    <p className="text-[11px] text-muted-foreground">Chaque personne regarde ou écoute, puis laisse des commentaires rattachés à la minute et la seconde du passage.</p>
                   </div>
                 )}
 

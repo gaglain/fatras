@@ -65,7 +65,7 @@ export const FormRendererStepped: React.FC<FormRendererSteppedProps> = ({ form, 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (isComplete || isSubmitting) return;
       if (e.key === 'Enter' && !e.shiftKey) {
-        if (currentField?.type === 'textarea') return;
+        if (currentField?.type === 'textarea' || (e.target as HTMLElement)?.tagName === 'TEXTAREA') return;
         e.preventDefault();
         if (currentStep === totalSteps - 1) handleSubmit();
         else if (canProceed()) goNext();
