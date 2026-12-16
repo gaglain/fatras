@@ -7,3 +7,6 @@
 - All new-message entry points reuse BookingEmailAssistant, including the contact template form and inline compose tab, so drafting is discoverable regardless of the email screen.
 - All Resend calls in Edge Functions go through _shared/resendClient.ts (connector gateway), because RESEND_API_KEY is a gateway connection key, not a provider key.
 - Public website forms filter spam server-side via _shared/antispam.ts (timing + content signals; a filled trap field alone never rejects, due to autofill) and answer bots with a fake success.
+- Public forms read other participants' answers only through the get_form_shared_answers RPC, which returns the name field plus survey-type fields that have sharing on, because form_submissions stays owner-only and holds contact details.
+- New AI calls in Edge Functions use npm:@lovable.dev/ai-gateway with the generated types in _shared/ai-gateway; survey summaries read answers with the caller's JWT so row-level rules decide access.
+- Answer formatting for emails, tasks and AI prompts lives in _shared/formAnswer.ts, since survey answers are stored as objects, not strings.

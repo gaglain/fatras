@@ -236,10 +236,10 @@ export const FormRenderer: React.FC<FormRendererProps> = ({ form, onSubmit }) =>
         );
 
       case 'date_poll':
-        return <DatePollField field={field} value={formData[field.id]} onChange={(v) => updateFieldValue(field.id, v)} />;
+        return <DatePollField formId={form.id} field={field} value={formData[field.id]} onChange={(v) => updateFieldValue(field.id, v)} />;
 
       case 'media_review':
-        return <MediaReviewField field={field} value={formData[field.id]} onChange={(v) => updateFieldValue(field.id, v)} />;
+        return <MediaReviewField formId={form.id} field={field} value={formData[field.id]} onChange={(v) => updateFieldValue(field.id, v)} />;
 
       case 'heading':
         return <h3 className="text-lg font-semibold">{field.label}</h3>;

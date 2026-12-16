@@ -1,6 +1,8 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
 import { FormField } from './types';
+import { DatePollGrid } from './DatePollGrid';
+import { useSharedAnswers } from './useSharedAnswers';
 import { PollAnswer, PollVote, VOTE_LABELS, formatSlot, pollSlots } from './surveyValues';
 
 const VOTES: PollVote[] = ['yes', 'maybe', 'no'];
@@ -15,10 +17,13 @@ interface Props {
   value: PollAnswer | undefined;
   onChange: (value: PollAnswer | undefined) => void;
   disabled?: boolean;
+  formId?: string;
 }
 
-export const DatePollField: React.FC<Props> = ({ field, value, onChange, disabled }) => {
+export const DatePollField: React.FC<Props> = ({ field, value, onChange, disabled, formId }) => {
   const slots = pollSlots(field);
+  const { data: others = [] } = useSharedAnswers(formId, !disabled && field.showOthers !== false);
+  const voters = others.map((o) => ({ name: o.name, value: o.answers[field.id] })).filter((o) => o.value);
   if (slots.length === 0) {
     return <p className="text-sm text-muted-foreground">Aucune date proposée pour l'instant.</p>;
   }
@@ -31,6 +36,13 @@ export const DatePollField: React.FC<Props> = ({ field, value, onChange, disable
   };
 
   return (
+    <div className="space-y-3">
+    {voters.length > 0 && (
+      <div className="rounded-md border p-2">
+        <p className="px-2 pt-1 text-xs font-medium text-muted-foreground">Réponses des autres participants</p>
+        <DatePollGrid field={field} people={voters} />
+      </div>
+    )}
     <div className={cn('divide-y rounded-md border', disabled && 'pointer-events-none')}>
       {slots.map((slot) => (
         <div key={slot} className="flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between">
@@ -53,6 +65,7 @@ export const DatePollField: React.FC<Props> = ({ field, value, onChange, disable
           </div>
         </div>
       ))}
+    </div>
     </div>
   );
 };

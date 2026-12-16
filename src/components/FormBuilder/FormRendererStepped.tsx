@@ -144,7 +144,7 @@ export const FormRendererStepped: React.FC<FormRendererSteppedProps> = ({ form, 
             </div>
 
             <div className="ml-0 sm:ml-8">
-              <SteppedFieldRenderer field={currentField} value={formData[currentField.id]} onChange={updateFieldValue} onAutoAdvance={handleAutoAdvance} />
+              <SteppedFieldRenderer formId={form.id} field={currentField} value={formData[currentField.id]} onChange={updateFieldValue} onAutoAdvance={handleAutoAdvance} />
             </div>
 
             <div className="ml-0 sm:ml-8 flex flex-col sm:flex-row items-start sm:items-center gap-3 pt-4">

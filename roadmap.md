@@ -16,5 +16,5 @@
 
 - [x] Date poll field (Oui / Peut-être / Non per date) and timed comments on a video or audio, in both form layouts.
 - [x] Summary view of answers (counts, bars, averages, best date, comments on a timeline).
-- [ ] Participants see other people's date votes and timed comments on the public form.
-- [ ] Written summary of free-text answers generated on demand.
+- [x] Participants see other people's date votes and timed comments on the public form.
+- [x] Written summary of free-text answers generated on demand (signed-in generation not exercised: no session available here).

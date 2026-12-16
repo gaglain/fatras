@@ -39,6 +39,8 @@ export interface FormField {
   /** media_review: the video or audio people comment on (file link or YouTube link). */
   mediaUrl?: string;
   mediaKind?: 'audio' | 'video';
+  /** date_poll / media_review: people with the link see the other participants' answers (default on). */
+  showOthers?: boolean;
   width?: 'full' | 'half';
   conditionalRules?: ConditionalRule[];
   conditionalAction?: 'show' | 'hide';

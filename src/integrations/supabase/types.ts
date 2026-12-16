@@ -4853,6 +4853,14 @@ export type Database = {
           role: string
         }[]
       }
+      get_form_shared_answers: {
+        Args: { p_form_id: string }
+        Returns: {
+          answers: Json
+          respondent: string
+          submitted_at: string
+        }[]
+      }
       get_guest_order_by_email: {
         Args: { customer_email_param: string; order_id_param: string }
         Returns: {

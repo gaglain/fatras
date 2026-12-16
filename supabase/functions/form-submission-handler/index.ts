@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { isSpam, fieldsText } from "../_shared/antispam.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { Resend } from "../_shared/resendClient.ts";
-import { formatAnswer, escapeHtml } from "./formatAnswer.ts";
+import { formatAnswer, escapeHtml } from "../_shared/formAnswer.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

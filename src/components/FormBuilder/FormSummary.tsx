@@ -1,12 +1,15 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Sparkles, Loader2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { DatePollGrid } from './DatePollGrid';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { FormData, FormField } from './types';
 import { TimedMediaPlayer, TimedMediaHandle } from './TimedMediaPlayer';
 import {
-  VOTE_LABELS, PollVote, collectTimedComments, formatAnswer, formatSlot, formatTimecode, isPollAnswer,
-  pollSlots, respondentName, summarizeChoices, summarizeDatePoll, summarizeNumbers,
+  collectTimedComments, formatAnswer, formatTimecode, respondentName, summarizeChoices, summarizeNumbers,
 } from './surveyValues';
 
 interface Row { id: string; data: Record<string, any> }
@@ -23,60 +26,6 @@ const Bar: React.FC<{ label: string; count: number; percent: number }> = ({ labe
     </div>
   </div>
 );
-
-const VOTE_CELL: Record<PollVote, string> = {
-  yes: 'bg-primary/15 text-foreground',
-  maybe: 'bg-secondary text-secondary-foreground',
-  no: 'bg-destructive/10 text-muted-foreground',
-};
-
-const DatePollSummary: React.FC<{ field: FormField; people: { name: string; value: any }[] }> = ({ field, people }) => {
-  const slots = pollSlots(field);
-  const voters = people.filter((p) => isPollAnswer(p.value));
-  const rows = summarizeDatePoll(slots, voters.map((p) => p.value));
-  if (slots.length === 0) return <p className="text-sm text-muted-foreground">Aucune date proposée.</p>;
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[420px] border-collapse text-sm">
-        <thead>
-          <tr>
-            <th className="p-2 text-left font-medium text-muted-foreground">Participant</th>
-            {rows.map((r) => (
-              <th key={r.slot} className={cn('p-2 text-center font-medium capitalize', r.best && 'bg-primary/10 text-primary')}>
-                {formatSlot(r.slot)}
-                {r.best && <div className="text-[10px] font-semibold uppercase tracking-wide">Meilleure date</div>}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {voters.map((p, i) => (
-            <tr key={i} className="border-t">
-              <td className="p-2">{p.name}</td>
-              {rows.map((r) => {
-                const vote = p.value[r.slot] as PollVote | undefined;
-                return (
-                  <td key={r.slot} className={cn('p-2 text-center', vote && VOTE_CELL[vote])}>
-                    {vote ? VOTE_LABELS[vote] : '—'}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-          <tr className="border-t-2 font-medium">
-            <td className="p-2">Total</td>
-            {rows.map((r) => (
-              <td key={r.slot} className={cn('p-2 text-center tabular-nums', r.best && 'bg-primary/10')}>
-                {r.yes} oui{r.maybe > 0 && ` · ${r.maybe} peut-être`}{r.no > 0 && ` · ${r.no} non`}
-              </td>
-            ))}
-          </tr>
-        </tbody>
-      </table>
-      {voters.length === 0 && <p className="pt-2 text-sm text-muted-foreground">Personne n'a encore voté.</p>}
-    </div>
-  );
-};
 
 const MediaReviewSummary: React.FC<{ field: FormField; people: { name: string; value: any }[] }> = ({ field, people }) => {
   const player = useRef<TimedMediaHandle>(null);
@@ -106,6 +55,62 @@ const MediaReviewSummary: React.FC<{ field: FormField; people: { name: string; v
   );
 };
 
+const WrittenSummary: React.FC<{ formId: string }> = ({ formId }) => {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{ paragraphs: string[]; highlights: string[] } | null>(null);
+
+  const generate = async () => {
+    setBusy(true); setError(null);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) throw new Error('Connectez-vous pour rédiger le résumé');
+      const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/summarize-form-responses`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}`, apikey: import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ formId }),
+      });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.error || 'La rédaction du résumé a échoué');
+      setResult({ paragraphs: body.paragraphs || [], highlights: body.highlights || [] });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'La rédaction du résumé a échoué');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base">
+          <span className="flex items-center gap-2"><Sparkles className="h-4 w-4" />Résumé rédigé · Lovable AI</span>
+          <Button size="sm" variant={result ? 'outline' : 'default'} onClick={generate} disabled={busy}>
+            {busy && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+            {busy ? 'Rédaction en cours...' : result ? 'Rédiger à nouveau' : 'Rédiger le résumé'}
+          </Button>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        {error && <p role="alert" className="text-destructive">{error}</p>}
+        {!result && !error && !busy && (
+          <p className="text-muted-foreground">Un texte de synthèse est écrit à partir des réponses actuelles. Il n'est pas enregistré : relancez-le quand de nouvelles réponses arrivent.</p>
+        )}
+        {result && (
+          <>
+            {result.paragraphs.map((p, i) => <p key={i} className="whitespace-pre-wrap leading-relaxed">{p}</p>)}
+            {result.highlights.length > 0 && (
+              <ul className="list-disc space-y-1 pl-5">
+                {result.highlights.map((h, i) => <li key={i}>{h}</li>)}
+              </ul>
+            )}
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
 export const FormSummary: React.FC<Props> = ({ form, submissions }) => {
   const people = useMemo(
     () => submissions.map((s, i) => ({ name: respondentName(form.fields, s.data, submissions.length - 1 - i), data: s.data || {} })),
@@ -122,6 +127,7 @@ export const FormSummary: React.FC<Props> = ({ form, submissions }) => {
       <p className="text-sm text-muted-foreground">
         <span className="font-semibold text-foreground">{submissions.length}</span> réponse{submissions.length > 1 ? 's' : ''} à « {form.name} »
       </p>
+      <WrittenSummary key={form.id} formId={form.id} />
       {fields.map((field) => {
         const values = people.map((p) => p.data[field.id]);
         const named = people.map((p) => ({ name: p.name, value: p.data[field.id] }));
@@ -129,7 +135,7 @@ export const FormSummary: React.FC<Props> = ({ form, submissions }) => {
         let body: React.ReactNode;
 
         if (field.type === 'date_poll') {
-          body = <DatePollSummary field={field} people={named} />;
+          body = <DatePollGrid field={field} people={named} />;
         } else if (field.type === 'media_review') {
           body = <MediaReviewSummary field={field} people={named} />;
         } else if (['select', 'radio', 'checkbox'].includes(field.type)) {

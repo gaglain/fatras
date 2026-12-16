@@ -110,6 +110,16 @@ export const FieldSettingsPanel: React.FC<FieldSettingsPanelProps> = ({
                   </div>
                 )}
 
+                {['date_poll', 'media_review'].includes(selectedField.type) && (
+                  <div className="rounded-lg border bg-muted/30 px-3 py-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <Label className="text-xs">Montrer les réponses des autres</Label>
+                      <Switch checked={selectedField.showOthers !== false} onCheckedChange={(checked) => updateField(selectedField.id, { showOthers: checked })} />
+                    </div>
+                    <p className="mt-1 text-[11px] text-muted-foreground">Toute personne ayant le lien voit le nom des participants et leurs réponses à cette question.</p>
+                  </div>
+                )}
+
                 {selectedField.type === 'date_poll' && (
                   <div>
                     <div className="mb-2 flex items-center justify-between">

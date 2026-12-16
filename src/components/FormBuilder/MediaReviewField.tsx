@@ -4,15 +4,19 @@ import { Textarea } from '@/components/ui/textarea';
 import { Trash2 } from 'lucide-react';
 import { FormField } from './types';
 import { TimedMediaPlayer, TimedMediaHandle } from './TimedMediaPlayer';
-import { TimedComment, formatTimecode } from './surveyValues';
+import { TimedComment, collectTimedComments, formatTimecode } from './surveyValues';
+import { useSharedAnswers } from './useSharedAnswers';
 
 interface Props {
   field: FormField;
   value: TimedComment[] | undefined;
   onChange: (value: TimedComment[] | undefined) => void;
+  formId?: string;
 }
 
-export const MediaReviewField: React.FC<Props> = ({ field, value, onChange }) => {
+export const MediaReviewField: React.FC<Props> = ({ field, value, onChange, formId }) => {
+  const { data: shared = [] } = useSharedAnswers(formId, field.showOthers !== false);
+  const others = collectTimedComments(shared.map((o) => ({ author: o.name, value: o.answers[field.id] })));
   const player = useRef<TimedMediaHandle>(null);
   const [now, setNow] = useState(0);
   const [text, setText] = useState('');
@@ -81,6 +85,29 @@ export const MediaReviewField: React.FC<Props> = ({ field, value, onChange }) =>
                 </li>
               ))}
             </ul>
+          )}
+          {others.length > 0 && (
+            <div className="space-y-1.5">
+              <p className="text-xs font-medium text-muted-foreground">Commentaires des autres participants</p>
+              <ul className="max-h-72 space-y-1.5 overflow-y-auto">
+                {others.map((c, i) => (
+                  <li key={i} className="flex items-start gap-2 rounded-md border bg-muted/30 p-2 text-sm">
+                    <button
+                      type="button"
+                      onClick={() => player.current?.seek(c.t)}
+                      className="shrink-0 rounded bg-background px-1.5 py-0.5 font-mono text-xs text-primary hover:underline"
+                      title="Aller à ce passage"
+                    >
+                      {formatTimecode(c.t)}
+                    </button>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs text-muted-foreground">{c.author}</span>
+                      <span className="whitespace-pre-wrap break-words">{c.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </>
       )}

@@ -13,10 +13,11 @@ interface SteppedFieldRendererProps {
   value: any;
   onChange: (fieldId: string, value: any) => void;
   onAutoAdvance: () => void;
+  formId?: string;
 }
 
 export const SteppedFieldRenderer: React.FC<SteppedFieldRendererProps> = ({
-  field, value, onChange, onAutoAdvance
+  field, value, onChange, onAutoAdvance, formId
 }) => {
   const commonClass = "text-lg border-0 border-b-2 border-muted rounded-none bg-transparent px-0 focus-visible:ring-0 focus-visible:border-primary transition-colors";
 
@@ -158,10 +159,10 @@ export const SteppedFieldRenderer: React.FC<SteppedFieldRendererProps> = ({
       );
 
     case 'date_poll':
-      return <DatePollField field={field} value={value} onChange={(v) => onChange(field.id, v)} />;
+      return <DatePollField formId={formId} field={field} value={value} onChange={(v) => onChange(field.id, v)} />;
 
     case 'media_review':
-      return <MediaReviewField field={field} value={value} onChange={(v) => onChange(field.id, v)} />;
+      return <MediaReviewField formId={formId} field={field} value={value} onChange={(v) => onChange(field.id, v)} />;
 
     default:
       return null;
