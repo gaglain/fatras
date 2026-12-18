@@ -14,3 +14,15 @@ describe("antispam formulaires", () => {
   it("rejette toujours les mots de spam entiers", () =>
     expect(isSpam({ text: "Play at our online casino and buy NFT today", elapsedMs: 40000 })).toBe(true));
 });
+
+import { rejectionReasons, buildSpamLogRow } from "../../supabase/functions/_shared/antispam";
+describe("journal antispam", () => {
+  it("donne la raison du rejet", () => expect(rejectionReasons({ text: real, elapsedMs: 800 })).toEqual(["too_fast"]));
+  it("ne journalise rien pour un message accepté", () => expect(rejectionReasons({ text: real, honeypot: "x", elapsedMs: 40000 })).toEqual([]));
+  it("garde le texte, l'expéditeur et la raison", () => {
+    const row = buildSpamLogRow({ source: "contact", reasons: ["links"], name: " Zoé ", email: "z@ex.fr", fields: [["Sujet", "Devis"], ["Vide", ""], ["Message", real]] });
+    expect(row).toMatchObject({ source: "contact", reasons: ["links"], sender_name: "Zoé", sender_email: "z@ex.fr", form_id: null });
+    expect(row.content).toBe(`Sujet : Devis\nMessage : ${real}`);
+  });
+  it("borne la taille enregistrée", () => expect(buildSpamLogRow({ source: "form", reasons: ["script"], fields: [["m", "a".repeat(50000)]], formId: "pas-un-id" }).content.length).toBeLessThanOrEqual(8000));
+});

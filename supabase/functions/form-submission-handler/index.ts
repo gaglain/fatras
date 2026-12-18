@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { isSpam, fieldsText } from "../_shared/antispam.ts";
+import { rejectionReasons, fieldsText } from "../_shared/antispam.ts";
+import { logSpamRejection } from "../_shared/spamLog.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { Resend } from "../_shared/resendClient.ts";
 import { formatAnswer, escapeHtml } from "../_shared/formAnswer.ts";
@@ -77,8 +78,16 @@ serve(async (req: Request) => {
 
     const payloadRaw = await req.json();
     const { formId, data, honeypot }: FormSubmissionPayload = payloadRaw;
-    if (data && isSpam({ text: fieldsText(Object.fromEntries(Object.entries(data).filter(([, v]) => typeof v === 'string' && !/^[^\s@]+@[^\s@]+$/.test(v as string)))), honeypot, elapsedMs: payloadRaw.elapsedMs })) {
-      console.log('🛡️ Soumission filtrée comme spam');
+    const isEmailValue = (v: unknown) => typeof v === 'string' && /^[^\s@]+@[^\s@]+$/.test(v);
+    const logFormRejection = (reasons: string[]) => logSpamRejection({
+      source: 'form', reasons, formId,
+      email: Object.values(data || {}).find(isEmailValue),
+      fields: Object.entries(data || {}),
+    });
+    const spamReasons = data ? rejectionReasons({ text: fieldsText(Object.fromEntries(Object.entries(data).filter(([, v]) => typeof v === 'string' && !isEmailValue(v)))), honeypot, elapsedMs: payloadRaw.elapsedMs }) : [];
+    if (spamReasons.length) {
+      console.log('🛡️ Soumission filtrée comme spam', spamReasons);
+      await logFormRejection(spamReasons);
       return new Response(JSON.stringify({ success: true, submissionId: 'filtered', emailSent: false }), { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
     }
 
@@ -93,6 +102,7 @@ serve(async (req: Request) => {
       }).length;
       if (filledCount < 2) {
         console.log("🤖 Bot detected via honeypot (payload quasi vide), rejecting submission");
+        await logFormRejection(['trap_empty']);
         // Return fake success to not alert the bot
         return new Response(
           JSON.stringify({ success: true, submissionId: "fake_id", emailSent: false }),

@@ -34,11 +34,56 @@ export function spamReasons({ text, honeypot, elapsedMs }: SpamInput): string[] 
   return reasons;
 }
 
-export function isSpam(input: SpamInput): boolean {
+// Reasons that actually reject a submission; empty when it is let through.
+export function rejectionReasons(input: SpamInput): string[] {
   const r = spamReasons(input);
   // trap alone may be autofill; require a second signal
-  if (r.length === 1 && r[0] === "trap") return false;
-  return r.length > 0;
+  if (r.length === 1 && r[0] === "trap") return [];
+  return r;
+}
+
+export function isSpam(input: SpamInput): boolean {
+  return rejectionReasons(input).length > 0;
+}
+
+export interface SpamLogRow {
+  source: string;
+  reasons: string[];
+  sender_name: string | null;
+  sender_email: string | null;
+  content: string;
+  form_id: string | null;
+}
+
+const clip = (v: unknown, max: number): string => String(v ?? "").slice(0, max);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Journal row for a rejected submission. Sizes are capped because bots control the input.
+export function buildSpamLogRow(entry: {
+  source: string;
+  reasons: string[];
+  name?: unknown;
+  email?: unknown;
+  fields: Array<[string, unknown]>; // [label, value] in display order
+  formId?: unknown;
+}): SpamLogRow {
+  const lines = entry.fields
+    .slice(0, 40)
+    .map(([label, value]) => {
+      const v = Array.isArray(value)
+        ? value.map((x) => (x && typeof x === "object" ? JSON.stringify(x) : String(x))).join(", ")
+        : value && typeof value === "object" ? JSON.stringify(value) : String(value ?? "");
+      return v.trim() ? `${clip(label, 120)} : ${clip(v.trim(), 2000)}` : "";
+    })
+    .filter(Boolean);
+  return {
+    source: entry.source,
+    reasons: entry.reasons,
+    sender_name: clip(entry.name, 200).trim() || null,
+    sender_email: clip(entry.email, 320).trim() || null,
+    content: lines.join("\n").slice(0, 8000),
+    form_id: typeof entry.formId === "string" && UUID_RE.test(entry.formId) ? entry.formId : null,
+  };
 }
 
 export function fieldsText(data: unknown): string {

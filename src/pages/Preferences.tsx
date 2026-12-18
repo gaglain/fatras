@@ -22,6 +22,8 @@ import { ContactSettingsTab } from '@/components/preferences/ContactSettingsTab'
 import { useSearchParams } from 'react-router-dom';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { ResendWebhooksTab } from './preferences/ResendWebhooksTab';
+import { SpamJournalTab } from './preferences/SpamJournalTab';
+import { ShieldAlert } from 'lucide-react';
 import { useUnifiedAuth } from '@/contexts/UnifiedAuthContext';
 
 const tabOptions = [
@@ -42,7 +44,12 @@ const tabOptions = [
 export const Preferences: React.FC = () => {
   const { currentUser } = useUnifiedAuth();
   const canManageWebhooks = currentUser?.role === 'admin' || currentUser?.role === 'super_admin';
-  const visibleTabs = canManageWebhooks ? [...tabOptions, { value: 'resend-webhooks', label: 'Webhooks Resend', icon: Mail }] : tabOptions;
+  const canSeeSpamJournal = canManageWebhooks || currentUser?.role === 'manager';
+  const visibleTabs = [
+    ...tabOptions,
+    ...(canSeeSpamJournal ? [{ value: 'antispam', label: 'Journal antispam', icon: ShieldAlert }] : []),
+    ...(canManageWebhooks ? [{ value: 'resend-webhooks', label: 'Webhooks Resend', icon: Mail }] : []),
+  ];
   const [searchParams] = useSearchParams();
   const defaultTab = searchParams.get('tab') || 'account';
   const isMobile = useIsMobile();
@@ -107,6 +114,7 @@ export const Preferences: React.FC = () => {
         <TabsContent value="smtp" className="space-y-6">
           <SmtpTab />
         </TabsContent>
+        {canSeeSpamJournal && <TabsContent value="antispam"><SpamJournalTab /></TabsContent>}
         {canManageWebhooks && <TabsContent value="resend-webhooks"><ResendWebhooksTab /></TabsContent>}
         <TabsContent value="roadshow-emails" className="space-y-4">
           <RoadshowEmailsTab />

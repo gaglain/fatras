@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "../_shared/resendClient.ts";
-import { isSpam } from "../_shared/antispam.ts";
+import { rejectionReasons } from "../_shared/antispam.ts";
+import { logSpamRejection } from "../_shared/spamLog.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const corsHeaders = {
@@ -24,8 +25,10 @@ const handler = async (req: Request): Promise<Response> => {
   try {
     const payload = await req.json();
     const { name, email, phone, subject, message }: ContactFormRequest = payload;
-    if (isSpam({ text: [name, subject, message].join(' \n '), honeypot: payload.honeypot, elapsedMs: payload.elapsedMs })) {
-      console.log('🛡️ Message filtré comme spam (contact)');
+    const spamReasons = rejectionReasons({ text: [name, subject, message].join(' \n '), honeypot: payload.honeypot, elapsedMs: payload.elapsedMs });
+    if (spamReasons.length) {
+      console.log('🛡️ Message filtré comme spam (contact)', spamReasons);
+      await logSpamRejection({ source: 'contact', reasons: spamReasons, name, email, fields: [['Téléphone', phone], ['Sujet', subject], ['Message', message]] });
       return new Response(JSON.stringify({ success: true }), { status: 200, headers: { 'Content-Type': 'application/json', ...corsHeaders } });
     }
 

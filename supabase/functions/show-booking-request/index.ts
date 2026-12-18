@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
-import { isSpam, fieldsText } from "../_shared/antispam.ts";
+import { rejectionReasons, fieldsText } from "../_shared/antispam.ts";
+import { logSpamRejection } from "../_shared/spamLog.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { Resend } from "../_shared/resendClient.ts";
 
@@ -40,8 +41,16 @@ serve(async (req) => {
   try {
     const body: Payload = await req.json();
     const raw = body as any;
-    if (isSpam({ text: fieldsText({ ...raw, artist_id: '', email: '', elapsedMs: '', honeypot: '' }), honeypot: raw.honeypot, elapsedMs: raw.elapsedMs })) {
-      console.log('🛡️ Demande filtrée comme spam (booking)');
+    const spamReasons = rejectionReasons({ text: fieldsText({ ...raw, artist_id: '', email: '', elapsedMs: '', honeypot: '' }), honeypot: raw.honeypot, elapsedMs: raw.elapsedMs });
+    if (spamReasons.length) {
+      console.log('🛡️ Demande filtrée comme spam (booking)', spamReasons);
+      const known: Record<string, string> = { organization: 'Organisme', phone: 'Téléphone', desired_date: 'Date souhaitée', period: 'Période', city: 'Ville', postal_code: 'Code postal', capacity: 'Jauge', message: 'Message', artist_id: 'Spectacle (identifiant)' };
+      const skip = new Set(['first_name', 'last_name', 'email', 'honeypot', 'elapsedMs']);
+      await logSpamRejection({
+        source: 'booking', reasons: spamReasons,
+        name: [raw.first_name, raw.last_name].filter(Boolean).join(' '), email: raw.email,
+        fields: Object.entries(raw || {}).filter(([k]) => !skip.has(k)).map(([k, v]) => [known[k] ?? k, v]),
+      });
       return new Response(JSON.stringify({ success: true }), { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
     const email = (body.email || '').trim().toLowerCase();
