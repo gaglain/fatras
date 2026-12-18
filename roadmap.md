@@ -18,3 +18,7 @@
 - [x] Summary view of answers (counts, bars, averages, best date, comments on a timeline).
 - [x] Participants see other people's date votes and timed comments on the public form.
 - [x] Written summary of free-text answers generated on demand (signed-in generation not exercised: no session available here).
+
+## Buzz messaging pilot
+
+- [ ] Connect the existing Buzz-hosted community and validate bidirectional messaging on a single test channel. Waiting for the community address, then a supported connection and the channel pairing; no messages transferred yet.
