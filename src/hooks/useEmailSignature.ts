@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { signatureLineBreaks } from '../../supabase/functions/_shared/signatureHtml';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -12,10 +13,8 @@ const escapeAttribute = (value: string) => value
   .replace(/>/g, '&gt;');
 
 export const addAvatarToEmailSignature = (signature: string, avatarUrl?: string | null) => {
-  // Keep the line breaks typed in the signature, even when it mixes text and HTML
-  const trimmedSignature = signature.trim()
-    .replace(/(<\/?(?:div|p|ul|ol|li|h[1-6]|table|tr|td|br)\b[^>]*>)[ \t]*\r?\n/gi, '$1')
-    .replace(/\r?\n/g, '<br/>');
+  // Typed line breaks are kept; signatures that are already HTML stay untouched
+  const trimmedSignature = signatureLineBreaks(signature);
   if (!avatarUrl || hasImage(trimmedSignature)) return trimmedSignature;
   const safeAvatarUrl = escapeAttribute(avatarUrl);
 

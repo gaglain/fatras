@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ArrowLeft, Send } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { addAvatarToEmailSignature } from '@/hooks/useEmailSignature';
+import { signatureLineBreaks } from '../../../supabase/functions/_shared/signatureHtml';
 
 const sanitizeHtml = (html: string): string => {
   return DOMPurify.sanitize(html, {
@@ -16,19 +17,13 @@ const sanitizeHtml = (html: string): string => {
 // Convert signatures into HTML: preserve line breaks + auto-link URLs/emails/phones
 const formatSignature = (raw: string): string => {
   if (!raw) return '';
-  const hasBlockHtml = /<(p|div|br|h[1-6]|ul|ol|li)[\s>]/i.test(raw);
   let html = raw;
   // Auto-link plain URLs/emails/phones (skip text already inside an <a>)
   html = html
     .replace(/(^|[^"'>])(https?:\/\/[^\s<]+)/g, '$1<a href="$2" style="color:#8b5cf6;text-decoration:underline;">$2</a>')
     .replace(/(^|[\s>])([\w.+-]+@[\w-]+\.[\w.-]+)(?![^<]*<\/a>)/g, '$1<a href="mailto:$2" style="color:#8b5cf6;text-decoration:underline;">$2</a>')
     .replace(/(^|[\s>])(\+?\d[\d\s().-]{7,}\d)(?![^<]*<\/a>)/g, '$1<a href="tel:$2" style="color:#8b5cf6;text-decoration:underline;">$2</a>');
-  // Always convert newlines unless content already uses block tags
-  void hasBlockHtml;
-  html = html
-    .replace(/(<\/?(?:div|p|ul|ol|li|h[1-6]|table|tr|td|br)\b[^>]*>)[ \t]*\r?\n/gi, '$1')
-    .replace(/\r?\n/g, '<br/>');
-  return html;
+  return signatureLineBreaks(html);
 };
 
 interface EmailPreviewProps {
