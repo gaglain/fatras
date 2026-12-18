@@ -21,4 +21,4 @@
 
 ## Buzz messaging pilot
 
-- [ ] Connect the existing Buzz-hosted community and validate bidirectional messaging on a single test channel. Waiting for the community address, then a supported connection and the channel pairing; no messages transferred yet.
+- [ ] Connect https://fatras.communities.buzz.xyz and validate bidirectional messaging on a single test channel. The public relay requires federated identity as well as signed requests; no standard Buzz connector exists. Waiting for the user's available integration/agent settings to establish supported unattended authorization, then the channel pairing. No messages transferred yet.
