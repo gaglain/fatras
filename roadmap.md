@@ -21,4 +21,4 @@
 
 ## Buzz messaging pilot
 
-- [ ] Connect https://fatras.communities.buzz.xyz and validate bidirectional messaging on a single test channel. The public relay requires federated identity as well as signed requests; no standard Buzz connector exists. Waiting for the user's available integration/agent settings to establish supported unattended authorization, then the channel pairing. No messages transferred yet.
+- [ ] Connect https://fatras.communities.buzz.xyz and validate bidirectional messaging on a single test channel. Verified 18 Dec: the relay announces requires_nip_fi=true; the CLI docs say a human adapter session cannot authorize an agent key, and the "Agent setup" page only configures local agents on the user's Mac (no key or token for a server). Unattended access therefore needs either the community allowlist (relay virtual issuer, off by default, enabled by the Buzz operator) or an agent grant from Buzz. Waiting on: the Membership page capture and/or Buzz's answer on a service key for hosted communities. No messages transferred yet.
