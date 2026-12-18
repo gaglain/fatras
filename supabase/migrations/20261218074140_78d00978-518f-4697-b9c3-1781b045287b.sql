@@ -1,0 +1,1 @@
+SELECT cron.schedule('pg-net-response-vacuum-daily', '17 3 * * *', 'VACUUM (ANALYZE) net._http_response;');
