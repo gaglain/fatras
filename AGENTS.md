@@ -11,3 +11,4 @@
 - New AI calls in Edge Functions use npm:@lovable.dev/ai-gateway with the generated types in _shared/ai-gateway; survey summaries read answers with the caller's JWT so row-level rules decide access.
 - Answer formatting for emails, tasks and AI prompts lives in _shared/formAnswer.ts, since survey answers are stored as objects, not strings.
 - Signature line-break handling lives in _shared/signatureHtml.ts, imported by both the app and the campaign sender, so previews and sent emails cannot diverge; HTML-authored signatures are never altered.
+- Every rejection by _shared/antispam.ts is recorded through _shared/spamLog.ts into spam_rejections (size-capped, pruned after 90 days, readable by management roles only), because visitors get a fake success and a wrong rejection would otherwise be invisible.
