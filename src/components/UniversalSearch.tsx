@@ -1,4 +1,4 @@
-import { useState, ReactNode } from 'react';
+import { useState, useMemo, ReactNode } from 'react';
 import { Search, User, Calendar, CheckSquare, Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +8,7 @@ import { useContacts } from '@/hooks/useContacts';
 import { useEvents } from '@/hooks/useEvents';
 import { useTasks } from '@/hooks/useTasks';
 import { useCentralizedData } from '@/hooks/useCentralizedData';
+import { searchItems as matchItems } from '@/lib/searchMatch';
 
 export type UniversalType = 'contact' | 'event' | 'task' | 'artist';
 
@@ -17,6 +18,8 @@ export interface SearchItem {
   title: string;
   subtitle: string;
   external_id?: string;
+  /** Texte supplémentaire pris en compte par la recherche (structure, ville, téléphone…). */
+  keywords?: string;
   data: any;
 }
 
@@ -51,15 +54,17 @@ export const UniversalSearch = ({
   const { artists } = useCentralizedData();
 
   // Construire les éléments recherchables selon les types demandés
-  const searchItems: SearchItem[] = [
+  const typesKey = filterTypes.join(',');
+  const searchItems: SearchItem[] = useMemo(() => [
     // Contacts
     ...(filterTypes.includes('contact')
       ? contacts.map((contact) => ({
           id: contact.id,
           type: 'contact' as const,
           title: `${contact.first_name} ${contact.last_name}`.trim(),
-          subtitle: contact.email || contact.position || 'Contact',
+          subtitle: [contact.email, contact.company].filter(Boolean).join(' · ') || contact.position || 'Contact',
           external_id: (contact as any).external_id,
+          keywords: [contact.email, contact.company, contact.position, contact.city, contact.phone].filter(Boolean).join(' '),
           data: contact,
         }))
       : []),
@@ -71,6 +76,7 @@ export const UniversalSearch = ({
           title: event.title,
           subtitle: event.venue || (event as any).city || 'Événement',
           external_id: (event as any).external_id,
+          keywords: [event.venue, (event as any).city].filter(Boolean).join(' '),
           data: event,
         }))
       : []),
@@ -94,17 +100,14 @@ export const UniversalSearch = ({
           data: artist,
         }))
       : []),
-  ];
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [contacts, events, tasks, artists, typesKey]);
 
-  // Filtrer par terme de recherche
-  const filteredItems = searchItems.filter((item) => {
-    const searchLower = searchTerm.toLowerCase();
-    return (
-      item.title.toLowerCase().includes(searchLower) ||
-      item.subtitle.toLowerCase().includes(searchLower) ||
-      (item.external_id && item.external_id.toLowerCase().includes(searchLower))
-    );
-  });
+  // Recherche sans accents ni majuscules, mots dans n'importe quel ordre ; 50 résultats affichés au plus
+  const filteredItems = useMemo(
+    () => (open ? matchItems(searchItems, searchTerm, (item) => [item.title, item.subtitle, item.external_id, item.keywords]) : []),
+    [open, searchItems, searchTerm]
+  );
 
   const handleSelect = (item: SearchItem) => {
     if (allowMultiple) {

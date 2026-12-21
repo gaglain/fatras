@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Check, ChevronsUpDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useContacts } from '@/hooks/useContacts';
+import { searchItems } from '@/lib/searchMatch';
 
 interface ContactSearchComboboxProps {
   value?: string;
@@ -79,13 +80,7 @@ export const ContactSearchCombobox: React.FC<ContactSearchComboboxProps> = ({
                 />
                 Aucun contact
               </CommandItem>
-              {contactsList
-                .filter((contact) => {
-                  const q = searchTerm.trim().toLowerCase();
-                  if (!q) return true;
-                  const hay = `${contact.first_name || ''} ${contact.last_name || ''} ${contact.email || ''}`.toLowerCase();
-                  return hay.includes(q);
-                })
+              {searchItems(contactsList, searchTerm, (c) => [c.first_name, c.last_name, c.email, c.company, c.city])
                 .map((contact) => (
                 <CommandItem
                   key={contact.id}
