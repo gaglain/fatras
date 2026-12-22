@@ -17,6 +17,7 @@ export interface OnePageSettings {
   musicText: string;
   player: PlayerChoice;
   streaming: { spotify: string; deezer: string; appleMusic: string; youtube: string };
+  social: { facebook: string; instagram: string; youtube: string; tiktok: string };
 }
 
 export const defaultOnePageSettings: OnePageSettings = {
@@ -36,6 +37,7 @@ export const defaultOnePageSettings: OnePageSettings = {
     appleMusic: 'https://music.apple.com/fr/artist/fatras/288406619',
     youtube: '',
   },
+  social: { facebook: '', instagram: '', youtube: '', tiktok: '' },
 };
 
 const str = (v: unknown, fallback: string) => (typeof v === 'string' ? v : fallback);
@@ -49,6 +51,7 @@ export function parseOnePageSettings(raw: unknown): OnePageSettings {
   if (!data || typeof data !== 'object') return defaultOnePageSettings;
   const d = defaultOnePageSettings;
   const s = data.streaming && typeof data.streaming === 'object' ? data.streaming : {};
+  const n = data.social && typeof data.social === 'object' ? data.social : {};
   return {
     heroEyebrow: str(data.heroEyebrow, d.heroEyebrow),
     heroTitle: str(data.heroTitle, d.heroTitle),
@@ -65,6 +68,12 @@ export function parseOnePageSettings(raw: unknown): OnePageSettings {
       deezer: str(s.deezer, d.streaming.deezer),
       appleMusic: str(s.appleMusic, d.streaming.appleMusic),
       youtube: str(s.youtube, d.streaming.youtube),
+    },
+    social: {
+      facebook: str(n.facebook, d.social.facebook),
+      instagram: str(n.instagram, d.social.instagram),
+      youtube: str(n.youtube, d.social.youtube),
+      tiktok: str(n.tiktok, d.social.tiktok),
     },
   };
 }

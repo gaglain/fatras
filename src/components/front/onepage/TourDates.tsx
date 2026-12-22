@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
-import { TourEvent, TourShow, filterEventsByShow, showKey } from '@/lib/tourFilter';
+import { TourEvent, TourShow, filterEventsByShow, isOption, showKey } from '@/lib/tourFilter';
 
 const chip = 'text-[0.6875rem] font-semibold uppercase tracking-[0.18em] border px-3 py-2 transition-colors';
 
@@ -69,6 +69,11 @@ export const TourDates: React.FC<{ events: TourEvent[]; shows: TourShow[]; loadi
                     <span className="font-display text-xl leading-tight text-muted-foreground md:text-2xl">Spectacle à préciser</span>
                   )}
                   <p className="eyebrow mt-1">Spectacle joué</p>
+                  {isOption(event) && (
+                    <span className="mt-2 inline-block border border-primary px-2 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-primary">
+                      Option · à confirmer
+                    </span>
+                  )}
                 </div>
                 <div className="col-start-2 md:col-start-auto">
                   <p className="font-medium">{event.title}</p>

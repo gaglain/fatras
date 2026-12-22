@@ -73,7 +73,7 @@ export const FrontTour: React.FC = () => {
   const [searchParams] = useSearchParams();
   const stopId = searchParams.get('stop');
   const shows = useFrontShows();
-  const events = useFrontEvents();
+  const events = useFrontEvents({ includeOptions: true });
 
   return (
     <>
@@ -85,7 +85,7 @@ export const FrontTour: React.FC = () => {
       <div className="px-4 py-12 md:px-10 md:py-20">
         <p className="eyebrow">Tournée</p>
         <h1 className="mt-4 text-5xl md:text-7xl">Sur la route</h1>
-        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">Retrouvez-nous sur scène et dans la rue, spectacle par spectacle.</p>
+        <p className="mt-4 max-w-2xl text-lg text-muted-foreground">Retrouvez-nous sur scène et dans la rue, spectacle par spectacle. Les dates marquées « Option » sont en cours de confirmation.</p>
 
         {stopId ? (
           <>

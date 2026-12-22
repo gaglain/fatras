@@ -2,6 +2,7 @@ export interface TourEvent {
   id: string;
   title: string;
   start_date: string;
+  status?: string | null;
   city?: string | null;
   venue?: string | null;
   booking_url?: string | null;
@@ -20,3 +21,6 @@ export function filterEventsByShow<T extends TourEvent>(events: T[], shows: Tour
   if (!show) return events;
   return events.filter((e) => e.artist_id === show.id);
 }
+
+/** Une option est une date posée mais pas encore confirmée. */
+export const isOption = (event: TourEvent) => event.status === 'option';

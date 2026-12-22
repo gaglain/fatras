@@ -31,15 +31,15 @@ export function useFrontShows() {
   });
 }
 
-/** Prochaines dates confirmées, avec le spectacle joué. */
-export function useFrontEvents() {
+/** Prochaines dates confirmées (et les options si demandé), avec le spectacle joué. */
+export function useFrontEvents({ includeOptions = false }: { includeOptions?: boolean } = {}) {
   return useQuery({
-    queryKey: ['front-events'],
+    queryKey: ['front-events', includeOptions],
     queryFn: async (): Promise<TourEvent[]> => {
       const { data, error } = await supabase
         .from('events')
-        .select('id, title, start_date, city, venue, booking_url, artist_id, artist:centralized_artists(id, name, slug)')
-        .eq('status', 'confirmed')
+        .select('id, title, start_date, status, city, venue, booking_url, artist_id, artist:centralized_artists(id, name, slug)')
+        .in('status', includeOptions ? ['confirmed', 'option'] : ['confirmed'])
         .gte('start_date', new Date().toISOString())
         .order('start_date', { ascending: true })
         .limit(100);

@@ -17,6 +17,13 @@ const STREAMING_FIELDS: { key: keyof OnePageSettings['streaming']; label: string
   { key: 'youtube', label: 'YouTube', placeholder: 'https://www.youtube.com/@…' },
 ];
 
+const SOCIAL_FIELDS: { key: keyof OnePageSettings['social']; label: string; placeholder: string }[] = [
+  { key: 'facebook', label: 'Facebook', placeholder: 'https://www.facebook.com/…' },
+  { key: 'instagram', label: 'Instagram', placeholder: 'https://www.instagram.com/…' },
+  { key: 'youtube', label: 'YouTube', placeholder: 'https://www.youtube.com/@…' },
+  { key: 'tiktok', label: 'TikTok', placeholder: 'https://www.tiktok.com/@…' },
+];
+
 /** Back-office : textes et liens de streaming de la page d'accueil publique. */
 export const OnePageSettingsEditor: React.FC = () => {
   const { data, isLoading, isError } = useOnePageSettings();
@@ -32,7 +39,14 @@ export const OnePageSettingsEditor: React.FC = () => {
   const setStreaming = (key: keyof OnePageSettings['streaming'], value: string) =>
     setForm((prev) => ({ ...prev, streaming: { ...prev.streaming, [key]: value } }));
 
-  const invalid = STREAMING_FIELDS.filter((f) => form.streaming[f.key].trim() && !safeExternalUrl(form.streaming[f.key]));
+  const setSocial = (key: keyof OnePageSettings['social'], value: string) =>
+    setForm((prev) => ({ ...prev, social: { ...prev.social, [key]: value } }));
+
+  const invalidSocial = SOCIAL_FIELDS.filter((f) => form.social[f.key].trim() && !safeExternalUrl(form.social[f.key]));
+  const invalid = [
+    ...STREAMING_FIELDS.filter((f) => form.streaming[f.key].trim() && !safeExternalUrl(form.streaming[f.key])),
+    ...invalidSocial,
+  ];
 
   const handleSave = () => {
     if (invalid.length) {
@@ -70,7 +84,7 @@ export const OnePageSettingsEditor: React.FC = () => {
                   placeholder={f.placeholder}
                   value={form.streaming[f.key]}
                   onChange={(e) => setStreaming(f.key, e.target.value)}
-                  className={invalid.includes(f) ? 'border-destructive' : ''}
+                  className={invalid.some((i) => i === f) ? 'border-destructive' : ''}
                 />
               </div>
             ))}
@@ -95,6 +109,31 @@ export const OnePageSettingsEditor: React.FC = () => {
           <div>
             <Label htmlFor="onepage-music-text">Texte de la section (facultatif)</Label>
             <Textarea id="onepage-music-text" rows={2} value={form.musicText} onChange={(e) => set('musicText', e.target.value)} />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Réseaux sociaux</CardTitle>
+          <CardDescription>Ces liens s'affichent en bas de toutes les pages du site. Un champ vide masque le réseau.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {SOCIAL_FIELDS.map((f) => (
+              <div key={f.key}>
+                <Label htmlFor={`social-${f.key}`}>{f.label}</Label>
+                <Input
+                  id={`social-${f.key}`}
+                  type="url"
+                  inputMode="url"
+                  placeholder={f.placeholder}
+                  value={form.social[f.key]}
+                  onChange={(e) => setSocial(f.key, e.target.value)}
+                  className={invalidSocial.includes(f) ? 'border-destructive' : ''}
+                />
+              </div>
+            ))}
           </div>
         </CardContent>
       </Card>
