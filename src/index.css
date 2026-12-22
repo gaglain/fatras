@@ -55,7 +55,7 @@
   --border-strong: 0 0% 8%;
   --input: 38 18% 94%;
   --ring: 14 50% 53%;
-  --radius: 0.375rem;
+  --radius: 0rem;
 
   /* Border widths — plus fines pour le côté éditorial */
   --border-width: 1px;
@@ -79,8 +79,8 @@
   --gradient-subtle: linear-gradient(135deg, hsl(38 22% 92%) 0%, hsl(38 18% 90%) 100%);
 
   /* Shadows — encre légère */
-  --shadow-sm: 0 1px 0 hsl(0 0% 10% / 0.04);
-  --shadow-md: 0 2px 6px hsl(0 0% 10% / 0.05), 0 1px 2px hsl(0 0% 10% / 0.04);
+  --shadow-sm: none;
+  --shadow-md: none;
   --shadow-lg: 0 8px 24px hsl(0 0% 10% / 0.08), 0 2px 6px hsl(0 0% 10% / 0.04);
   --shadow-xl: 0 16px 40px hsl(0 0% 10% / 0.10), 0 4px 10px hsl(0 0% 10% / 0.05);
   --shadow-glow: 0 0 32px hsl(14 50% 53% / 0.18);

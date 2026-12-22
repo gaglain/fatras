@@ -13,6 +13,15 @@ export const ONE_PAGE_SECTIONS = [
   { id: 'contact', label: 'Contact' },
 ];
 
+/** Menu burger : chaque entrée ouvre la page complète (la musique n'a pas de page à elle, elle reste une section de l'accueil). */
+const BURGER_PAGES: { label: string; to?: string; section?: string }[] = [
+  { label: 'Spectacles', to: '/artistes' },
+  { label: 'Tournée', to: '/tournee' },
+  { label: 'Musique', section: 'musique' },
+  { label: 'Compagnie', to: '/biographie' },
+  { label: 'Contact', to: '/contact' },
+];
+
 /** Lien vers une section de l'accueil : simple ancre sur l'accueil, retour à l'accueil depuis les autres pages. */
 const SectionLink: React.FC<{ id: string; home: string; onHome: boolean; className?: string; onClick?: () => void; children: React.ReactNode; 'aria-label'?: string }> = ({ id, home, onHome, children, ...rest }) =>
   onHome ? <a href={`#${id}`} {...rest}>{children}</a> : <Link to={`${home}#${id}`} {...rest}>{children}</Link>;
@@ -91,9 +100,11 @@ export const OnePageHeader: React.FC = () => {
 
       {open && (
         <nav className="lg:hidden border-t border-border-subtle bg-background px-4 py-6 flex flex-col gap-5" aria-label="Menu mobile">
-          {ONE_PAGE_SECTIONS.map((s) => (
-            <SectionLink key={s.id} id={s.id} {...link} onClick={() => setOpen(false)} className="font-display text-3xl">
-              {s.label}
+          {BURGER_PAGES.map((p) => p.to ? (
+            <Link key={p.label} to={p.to} onClick={() => setOpen(false)} className="font-display text-3xl">{p.label}</Link>
+          ) : (
+            <SectionLink key={p.label} id={p.section!} {...link} onClick={() => setOpen(false)} className="font-display text-3xl">
+              {p.label}
             </SectionLink>
           ))}
           {externalLinks.map((l) => (
@@ -101,9 +112,9 @@ export const OnePageHeader: React.FC = () => {
               {l.label}<ArrowUpRight className="h-4 w-4" />
             </a>
           ))}
-          <SectionLink id="contact" {...link} onClick={() => setOpen(false)} className="bg-primary text-primary-foreground px-4 py-3 text-center text-sm font-semibold uppercase tracking-[0.14em]">
+          <Link to="/contact" onClick={() => setOpen(false)} className="bg-primary text-primary-foreground px-4 py-3 text-center text-sm font-semibold uppercase tracking-[0.14em]">
             Programmer un spectacle
-          </SectionLink>
+          </Link>
         </nav>
       )}
     </header>

@@ -84,12 +84,14 @@ export default {
 				}
 			},
 			borderRadius: {
+				// Angles droits partout, comme sur le site public ; seuls rounded-full et pill restent ronds.
+				DEFAULT: 'var(--radius)',
 				lg: 'var(--radius)',
-				md: 'calc(var(--radius) - 2px)',
-				sm: 'calc(var(--radius) - 4px)',
-				xl: 'calc(var(--radius) + 4px)',
-				'2xl': 'calc(var(--radius) + 8px)',
-				'3xl': 'calc(var(--radius) + 16px)',
+				md: 'var(--radius)',
+				sm: 'var(--radius)',
+				xl: 'var(--radius)',
+				'2xl': 'var(--radius)',
+				'3xl': 'var(--radius)',
 				'pill': '9999px',
 			},
 			borderWidth: {

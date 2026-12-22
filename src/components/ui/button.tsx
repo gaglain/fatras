@@ -10,31 +10,31 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: 
-          "bg-primary text-primary-foreground border-2 border-primary shadow-sm hover:bg-primary/90 hover:shadow-md hover:-translate-y-0.5",
+          "bg-primary text-primary-foreground border border-primary shadow-sm hover:bg-primary/90 hover:shadow-md",
         destructive:
-          "bg-destructive text-destructive-foreground border-2 border-destructive shadow-sm hover:bg-destructive/90 hover:shadow-md",
+          "bg-destructive text-destructive-foreground border border-destructive shadow-sm hover:bg-destructive/90 hover:shadow-md",
         outline:
-          "border-2 border-border-strong bg-background text-foreground hover:bg-secondary hover:border-foreground",
+          "border border-border-strong bg-background text-foreground hover:bg-secondary hover:border-foreground",
         "outline-subtle":
-          "border-2 border-border bg-background text-foreground hover:bg-secondary hover:border-border-strong",
+          "border border-border bg-background text-foreground hover:bg-secondary hover:border-border-strong",
         secondary:
-          "bg-secondary text-secondary-foreground border-2 border-secondary shadow-sm hover:bg-secondary/80 hover:shadow-md hover:border-border",
+          "bg-secondary text-secondary-foreground border border-secondary shadow-sm hover:bg-secondary/80 hover:shadow-md hover:border-border",
         ghost: 
           "hover:bg-secondary hover:text-foreground",
         link: 
           "text-primary underline-offset-4 hover:underline font-medium",
         // Milkjar-inspired variants
         gradient:
-          "bg-gradient-primary text-primary-foreground border-2 border-primary/50 shadow-md hover:shadow-lg hover:-translate-y-0.5 hover:brightness-110",
+          "bg-gradient-primary text-primary-foreground border border-primary/50 shadow-md hover:shadow-lg hover:brightness-110",
         warm:
-          "bg-gradient-warm text-primary-foreground border-2 border-accent/50 shadow-md hover:shadow-lg hover:-translate-y-0.5",
+          "bg-gradient-warm text-primary-foreground border border-accent/50 shadow-md hover:shadow-lg",
         soft:
-          "bg-primary/10 text-primary hover:bg-primary/20 border-2 border-primary/30 hover:border-primary/50",
+          "bg-primary/10 text-primary hover:bg-primary/20 border border-primary/30 hover:border-primary/50",
         glass:
-          "bg-background/70 backdrop-blur-sm border-2 border-border hover:bg-background/90 hover:border-border-strong",
+          "bg-background/70 backdrop-blur-sm border border-border hover:bg-background/90 hover:border-border-strong",
         // Bold & prominent
         bold:
-          "bg-foreground text-background border-2 border-foreground hover:bg-foreground/90",
+          "bg-foreground text-background border border-foreground hover:bg-foreground/90",
         "outline-bold":
           "border-3 border-foreground bg-background text-foreground hover:bg-foreground hover:text-background",
       },

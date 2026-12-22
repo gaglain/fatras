@@ -9,12 +9,12 @@ const Card = React.forwardRef<
   }
 >(({ className, variant = "default", ...props }, ref) => {
   const variants = {
-    default: "bg-card text-card-foreground border-2 border-border shadow-sm",
+    default: "bg-card text-card-foreground border border-border shadow-sm",
     elevated: "bg-card text-card-foreground border-0 shadow-xl",
-    outlined: "bg-transparent text-card-foreground border-2 border-border",
+    outlined: "bg-transparent text-card-foreground border border-border",
     "outlined-strong": "bg-transparent text-card-foreground border-3 border-border-strong",
-    glass: "bg-card/70 text-card-foreground backdrop-blur-lg border-2 border-border/40 shadow-lg",
-    interactive: "bg-card text-card-foreground border-2 border-border shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:border-border-strong cursor-pointer",
+    glass: "bg-card/70 text-card-foreground backdrop-blur-lg border border-border/40 shadow-lg",
+    interactive: "bg-card text-card-foreground border border-border shadow-sm transition-all duration-300 hover:shadow-xl hover:border-border-strong cursor-pointer",
     flat: "bg-secondary/50 text-card-foreground border-0",
   }
 
