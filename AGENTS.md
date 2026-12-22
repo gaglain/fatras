@@ -12,3 +12,4 @@
 - Answer formatting for emails, tasks and AI prompts lives in _shared/formAnswer.ts, since survey answers are stored as objects, not strings.
 - Signature line-break handling lives in _shared/signatureHtml.ts, imported by both the app and the campaign sender, so previews and sent emails cannot diverge; HTML-authored signatures are never altered.
 - Every rejection by _shared/antispam.ts is recorded through _shared/spamLog.ts into spam_rejections (size-capped, pruned after 90 days, readable by management roles only), because visitors get a fake success and a wrong rejection would otherwise be invisible.
+- The public home (FrontHome) is a fixed one-page layout whose texts and streaming links live in one app_settings row (key in src/lib/onePageSettings.ts, anon-readable by policy); it no longer renders page-builder blocks, because the mosaic fills itself from shows, photos and confirmed events.

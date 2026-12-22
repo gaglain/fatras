@@ -24,7 +24,7 @@ interface ContactInfo {
   city: string;
 }
 
-export const FrontContact: React.FC = () => {
+export const FrontContact: React.FC<{ embedded?: boolean }> = ({ embedded = false }) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -136,14 +136,24 @@ export const FrontContact: React.FC = () => {
   };
 
   return (
-    <div className="py-12">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12 animate-fade-in">
-          <h1 className="text-4xl font-bold text-foreground mb-4">Contactez-nous</h1>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Vous avez une question ? N'hésitez pas à nous contacter, nous vous répondrons rapidement.
-          </p>
-        </div>
+    <div className={embedded ? 'py-16 md:py-24' : 'py-12'}>
+      <div className={embedded ? 'px-4 md:px-10' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'}>
+        {embedded ? (
+          <div className="mb-10">
+            <p className="eyebrow">Contact & programmation</p>
+            <h2 className="mt-4 text-4xl md:text-6xl text-foreground">Programmer un spectacle</h2>
+            <p className="mt-4 text-lg text-muted-foreground max-w-2xl">
+              Une date, une question, une demande de devis ? Écrivez-nous, nous vous répondrons rapidement.
+            </p>
+          </div>
+        ) : (
+          <div className="text-center mb-12 animate-fade-in">
+            <h1 className="text-4xl font-bold text-foreground mb-4">Contactez-nous</h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              Vous avez une question ? N'hésitez pas à nous contacter, nous vous répondrons rapidement.
+            </p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           <Card className="animate-fade-in" style={{ animationDelay: '100ms' }}>

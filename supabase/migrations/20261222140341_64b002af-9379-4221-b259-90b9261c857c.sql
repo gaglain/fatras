@@ -1,0 +1,1 @@
+CREATE POLICY "Public can view one-page website settings" ON public.app_settings FOR SELECT TO anon USING (setting_key = 'website_onepage');

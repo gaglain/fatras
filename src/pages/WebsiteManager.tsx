@@ -9,6 +9,7 @@ import { LegalManager } from '@/components/website/LegalManager';
 import { AnalyticsManager } from '@/components/website/AnalyticsManager';
 import { SiteSettings } from '@/components/website/SiteSettings';
 import { LayoutSection } from '@/components/website-design/LayoutSection';
+import { OnePageSettingsEditor } from '@/components/website/OnePageSettingsEditor';
 import {
   FileText,
   Menu,
@@ -19,13 +20,14 @@ import {
   Eye,
   Globe,
   Layout as LayoutIcon,
-  RefreshCw
+  RefreshCw,
+  Home
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
 export const WebsiteManager: React.FC = () => {
-  const [activeTab, setActiveTab] = useState('layout');
+  const [activeTab, setActiveTab] = useState('home');
   const navigate = useNavigate();
 
   const handlePreviewSite = () => {
@@ -81,7 +83,11 @@ export const WebsiteManager: React.FC = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4 lg:space-y-6">
-        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1">
+          <TabsTrigger value="home" className="flex items-center justify-center space-x-1 lg:space-x-2 text-xs lg:text-sm">
+            <Home className="h-4 w-4" />
+            <span>Accueil</span>
+          </TabsTrigger>
           <TabsTrigger value="layout" className="flex items-center justify-center space-x-1 lg:space-x-2 text-xs lg:text-sm">
             <LayoutIcon className="h-4 w-4" />
             <span className="hidden lg:inline">Header/Footer</span>
@@ -114,6 +120,10 @@ export const WebsiteManager: React.FC = () => {
             <span className="lg:hidden">Config</span>
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="home">
+          <OnePageSettingsEditor />
+        </TabsContent>
 
         <TabsContent value="layout">
           <LayoutSection />

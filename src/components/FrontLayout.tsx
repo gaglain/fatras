@@ -9,6 +9,10 @@ import { supabase } from '@/integrations/supabase/client';
 
 interface FrontLayoutProps {
   children?: React.ReactNode;
+  /** Remplace l'en-tête habituel (page unique). */
+  navigation?: React.ReactNode;
+  /** Remplace le pied de page habituel (page unique). */
+  footer?: React.ReactNode;
 }
 
 interface WebsiteSettings {
@@ -28,7 +32,7 @@ interface WebsiteSettings {
   facebookPixelId?: string;
 }
 
-export const FrontLayout: React.FC<FrontLayoutProps> = ({ children }) => {
+export const FrontLayout: React.FC<FrontLayoutProps> = ({ children, navigation, footer }) => {
   const [settings, setSettings] = useState<WebsiteSettings>({
     siteName: 'Fatras',
     siteDescription: 'Chansons de rue et de Scène',
@@ -200,7 +204,7 @@ export const FrontLayout: React.FC<FrontLayoutProps> = ({ children }) => {
       />
       
       {/* Navigation dynamique synchronisée */}
-      <DynamicFrontNavigation />
+      {navigation ?? <DynamicFrontNavigation />}
       
       {/* Main Content */}
       <main className="flex-1" data-theme-element="main">
@@ -208,6 +212,7 @@ export const FrontLayout: React.FC<FrontLayoutProps> = ({ children }) => {
       </main>
       
       {/* Footer */}
+      {footer ?? (
       <footer 
         className="front-footer py-8 px-4 mt-auto"
         data-theme-element="footer"
@@ -358,6 +363,7 @@ export const FrontLayout: React.FC<FrontLayoutProps> = ({ children }) => {
           </div>
         </div>
       </footer>
+      )}
 
       {/* Chat Widget */}
       <PublicChatWidget />
