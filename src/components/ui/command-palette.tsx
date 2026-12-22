@@ -4,6 +4,9 @@ import { Search, Hash, Calendar, Users, MessageSquare, FileText, Settings, Conta
 import { useNavigate } from "react-router-dom";
 import { useTheme } from "next-themes";
 import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { fetchContacts } from "@/hooks/useContacts";
+import { searchItems } from "@/lib/searchMatch";
 import {
   CommandDialog,
   CommandEmpty,
@@ -18,18 +21,15 @@ type Group = { key: string; heading: string; icon: React.ComponentType<{ classNa
 
 const LIMIT = 6;
 
-async function searchAll(q: string): Promise<Group[]> {
+async function searchAll(q: string, queryClient: QueryClient): Promise<Group[]> {
   const term = q.replace(/[%,()]/g, " ").trim();
   const p = `%${term}%`;
-  const parts = term.split(/\s+/).filter(Boolean);
-  const contactOr = [
-    `first_name.ilike.${p}`, `last_name.ilike.${p}`, `email.ilike.${p}`, `company.ilike.${p}`, `city.ilike.${p}`,
-    ...parts.flatMap((w) => [`first_name.ilike.%${w}%`, `last_name.ilike.%${w}%`]),
-  ].join(",");
-
   const db = supabase as any;
   const [contacts, events, opps, quotes, tasks, artists, emails, stops] = await Promise.all([
-    db.from("contacts").select("id,first_name,last_name,email,company").or(contactOr).limit(LIMIT),
+    // Même recherche que les champs « contact lié » : sans accents ni majuscules, mots dans n'importe quel ordre.
+    queryClient.fetchQuery({ queryKey: ["contacts"], queryFn: fetchContacts, staleTime: 60000 })
+      .then((all) => ({ data: searchItems(all, q, (c) => [c.first_name, c.last_name, c.email, c.company, c.city, c.phone], LIMIT) }))
+      .catch(() => ({ data: [] })),
     db.from("events").select("id,title,venue,city").or(`title.ilike.${p},venue.ilike.${p},city.ilike.${p},description.ilike.${p}`).limit(LIMIT),
     db.from("opportunities").select("id,title,venue").or(`title.ilike.${p},venue.ilike.${p},description.ilike.${p}`).limit(LIMIT),
     db.from("quotes").select("id,title,quote_number").or(`title.ilike.${p},quote_number.ilike.${p},description.ilike.${p}`).limit(LIMIT),
@@ -59,6 +59,7 @@ export function CommandPalette() {
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { setTheme } = useTheme();
+  const queryClient = useQueryClient();
 
   useEffect(() => {
     const q = searchTerm.trim();
@@ -67,7 +68,7 @@ export function CommandPalette() {
     setLoading(true);
     const t = setTimeout(async () => {
       try {
-        const res = await searchAll(q);
+        const res = await searchAll(q, queryClient);
         if (!cancelled) setGroups(res);
       } finally {
         if (!cancelled) setLoading(false);

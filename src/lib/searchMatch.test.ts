@@ -24,3 +24,10 @@ describe('ligatures', () => {
     expect(searchItems(items, 'soeur', (i) => [i.n])).toEqual([items[0]]);
   });
 });
+
+describe('sans limite', () => {
+  it('renvoie tous les contacts correspondants quand la limite est infinie', () => {
+    const many = Array.from({ length: 120 }, (_, i) => ({ n: `Stéphane ${i}` }));
+    expect(searchItems(many, 'stephane', (i) => [i.n], Infinity)).toHaveLength(120);
+  });
+});

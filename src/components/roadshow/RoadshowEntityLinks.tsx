@@ -11,6 +11,7 @@ import { useContacts } from '@/hooks/useContacts';
 import { useEvents } from '@/hooks/useEvents';
 import { useQuotes } from '@/hooks/useQuotes';
 import { toast } from 'sonner';
+import { searchItems } from '@/lib/searchMatch';
 import { RoadshowOpportunityEntities } from './RoadshowOpportunityEntities';
 import { useRoadshowOpportunityEntities } from './useRoadshowOpportunityEntities';
 
@@ -33,6 +34,8 @@ const SearchableCombobox: React.FC<{
   emptyText?: string;
 }> = ({ options, value, onChange, placeholder, emptyText = 'Aucun résultat' }) => {
   const selected = options.find((option) => option.value === value);
+  const [query, setQuery] = useState('');
+  const visible = searchItems(options, query, (o) => [o.label, o.description, o.searchText]);
 
   return (
     <div className="space-y-3">
@@ -43,15 +46,15 @@ const SearchableCombobox: React.FC<{
           {selected.description && <p className="mt-1 break-words text-sm leading-snug text-muted-foreground">{selected.description}</p>}
         </div>
       )}
-      <Command className="overflow-hidden rounded-md border border-border bg-background shadow-sm">
-        <CommandInput autoFocus placeholder={placeholder} className="h-14 px-0 text-base" />
+      <Command shouldFilter={false} className="overflow-hidden rounded-md border border-border bg-background shadow-sm">
+        <CommandInput autoFocus placeholder={placeholder} className="h-14 px-0 text-base" value={query} onValueChange={setQuery} />
         <CommandList className="max-h-80 scroll-py-2 px-2 py-2">
           <CommandEmpty>{emptyText}</CommandEmpty>
           <CommandGroup className="p-0">
-            {options.map((opt) => (
+            {visible.map((opt) => (
               <CommandItem
                 key={opt.value}
-                value={opt.searchText || `${opt.label} ${opt.description || ''}`}
+                value={opt.value}
                 onSelect={() => onChange(opt.value)}
                 className="items-start gap-3 rounded-md border border-transparent px-4 py-3.5 aria-selected:border-border aria-selected:bg-accent/60"
               >
@@ -171,7 +174,7 @@ export const RoadshowEntityLinks: React.FC<RoadshowEntityLinksProps> = ({ roadsh
       value: c.id!,
       label: `${c.first_name} ${c.last_name}`.trim(),
       description: [c.email, c.position].filter(Boolean).join(' • '),
-      searchText: [c.first_name, c.last_name, c.email, c.position].filter(Boolean).join(' '),
+      searchText: [c.first_name, c.last_name, c.email, c.position, c.company, c.city].filter(Boolean).join(' '),
     }));
 
   const eventOptions: SearchOption[] = allEvents

@@ -17,6 +17,8 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { useContacts } from '@/hooks/useContacts';
+import { searchItems } from '@/lib/searchMatch';
 
 export type EntityType = 'contact' | 'opportunity' | 'event' | 'task' | 'artist' | 'quote' | 'email';
 
@@ -75,6 +77,7 @@ export const UniversalEntitySearch: React.FC<UniversalEntitySearchProps> = ({
   className = ''
 }) => {
   const { user } = useAuth();
+  const { contacts: allContacts } = useContacts();
   const [searchQuery, setSearchQuery] = useState('');
   const [results, setResults] = useState<Entity[]>([]);
   const [loading, setLoading] = useState(false);
@@ -92,24 +95,20 @@ export const UniversalEntitySearch: React.FC<UniversalEntitySearchProps> = ({
       try {
         const allResults: Entity[] = [];
 
-        // Search contacts
+        // Contacts : même recherche que partout ailleurs (sans accents, mots dans tout ordre, base partagée)
         if (entityTypes.includes('contact')) {
-          const { data: contacts } = await supabase
-            .from('contacts')
-            .select('id, first_name, last_name, company, email')
-            .eq('user_id', user.id)
-            .or(`first_name.ilike.%${searchQuery}%,last_name.ilike.%${searchQuery}%,company.ilike.%${searchQuery}%,email.ilike.%${searchQuery}%`)
-            .limit(10);
-
-          contacts?.forEach(c => {
-            if (!excludeIds.includes(c.id)) {
-              allResults.push({
-                id: c.id,
-                type: 'contact',
-                title: `${c.first_name} ${c.last_name}`,
-                subtitle: c.company || c.email || undefined,
-              });
-            }
+          searchItems(
+            allContacts.filter(c => !excludeIds.includes(c.id)),
+            searchQuery,
+            (c) => [c.first_name, c.last_name, c.email, c.company, c.city, c.phone],
+            20
+          ).forEach(c => {
+            allResults.push({
+              id: c.id,
+              type: 'contact',
+              title: `${c.first_name} ${c.last_name}`.trim(),
+              subtitle: c.company || c.email || undefined,
+            });
           });
         }
 
@@ -235,7 +234,7 @@ export const UniversalEntitySearch: React.FC<UniversalEntitySearchProps> = ({
 
     const debounce = setTimeout(searchEntities, 300);
     return () => clearTimeout(debounce);
-  }, [searchQuery, user, entityTypes, excludeIds]);
+  }, [searchQuery, user, entityTypes, excludeIds, allContacts]);
 
   const formatDate = (dateString?: string) => {
     if (!dateString) return '';

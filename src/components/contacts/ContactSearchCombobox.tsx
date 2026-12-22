@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,11 @@ export const ContactSearchCombobox: React.FC<ContactSearchComboboxProps> = ({
   const [open, setOpen] = React.useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const { contacts, loading } = useContacts();
+  // Dans une fenêtre (email, tâche…), la liste s'affiche à l'intérieur de celle-ci : sinon on ne peut ni y taper ni y cliquer.
+  const [container, setContainer] = useState<HTMLElement | null>(null);
+  const triggerRef = useCallback((el: HTMLButtonElement | null) => {
+    setContainer(el ? (el.closest('[role="dialog"]') as HTMLElement | null) : null);
+  }, []);
 
   const contactsList = Array.isArray(contacts) ? contacts : [];
   const selectedContact = contactsList.find(c => c.id === value);
@@ -42,6 +47,7 @@ export const ContactSearchCombobox: React.FC<ContactSearchComboboxProps> = ({
     <Popover open={open} onOpenChange={setOpen} modal={false}>
       <PopoverTrigger asChild>
         <Button
+          ref={triggerRef}
           variant="outline"
           role="combobox"
           aria-expanded={open}
@@ -52,7 +58,7 @@ export const ContactSearchCombobox: React.FC<ContactSearchComboboxProps> = ({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[400px] p-0 z-[9999]" align="start">
+      <PopoverContent container={container} className="w-[min(400px,calc(100vw-2rem))] p-0 z-[9999]" align="start">
         <Command shouldFilter={false}>
           <CommandInput
             autoFocus

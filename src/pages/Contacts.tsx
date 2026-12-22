@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { searchItems } from '@/lib/searchMatch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Plus, Upload, Download, Mail, List, Grid, LayoutList, Loader2, Merge, Users, MailWarning, Flame, RefreshCw } from 'lucide-react';
 import { useHotProspects } from '@/hooks/useHotProspects';
@@ -198,12 +199,11 @@ export const Contacts: React.FC = () => {
 
   // Derived (memoized) filtering: single pass, no extra render cycle
   const filteredContacts = useMemo(() => {
-    const q = debouncedSearch.trim().toLowerCase();
-    return contacts.filter((c) => {
-      if (q) {
-        const haystack = `${c.first_name || ''} ${c.last_name || ''} ${c.email || ''} ${c.position || ''} ${c.city || ''} ${c.company || ''}`.toLowerCase();
-        if (!haystack.includes(q)) return false;
-      }
+    // Sans accents ni majuscules, mots dans n'importe quel ordre (même règle que les champs « contact lié »)
+    const matching = debouncedSearch.trim()
+      ? searchItems(contacts, debouncedSearch, (c) => [c.first_name, c.last_name, c.email, c.position, c.city, c.company, c.phone], Infinity)
+      : contacts;
+    return matching.filter((c) => {
       if (statusFilter !== 'all' && c.status !== statusFilter) return false;
       if (roleFilter !== 'all' && c.role !== roleFilter) return false;
       if (tagFilters.length > 0 && !(c.tags && c.tags.some(tag => tagFilters.includes(tag)))) return false;

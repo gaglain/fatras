@@ -63,7 +63,7 @@ const mapDbToContact = (data: DbContact): Contact => ({
 });
 
 // Fetch contacts from Supabase
-const fetchContacts = async (): Promise<Contact[]> => {
+export const fetchContacts = async (): Promise<Contact[]> => {
   // Paginated fetch to bypass the 1000-row default limit
   const PAGE_SIZE = 1000;
   let allData: DbContact[] = [];
