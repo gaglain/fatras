@@ -1,18 +1,31 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useOnePageSettings } from '@/hooks/useOnePageSettings';
-import { StreamingLinks } from './StreamingLinks';
-import { safeExternalUrl } from '@/lib/onePageSettings';
+import { SiApplemusic, SiBandcamp, SiBandsintown, SiDeezer, SiFacebook, SiInstagram, SiSpotify, SiTiktok, SiYoutube } from 'react-icons/si';
+import { FaLinkedinIn } from 'react-icons/fa6';
+import type { IconType } from 'react-icons';
+import { OnePageSettings, safeExternalUrl } from '@/lib/onePageSettings';
 
-const SOCIAL = [
-  { key: 'facebook', label: 'Facebook' },
-  { key: 'instagram', label: 'Instagram' },
-  { key: 'youtube', label: 'YouTube' },
-  { key: 'linkedin', label: 'LinkedIn' },
-  { key: 'bandcamp', label: 'Bandcamp' },
-  { key: 'bandsintown', label: 'Bandsintown' },
-  { key: 'tiktok', label: 'TikTok' },
-] as const;
+/** Pictos du pied de page : plateformes d'écoute puis réseaux sociaux, sans doublon. */
+function footerLinks(settings: OnePageSettings): { key: string; label: string; url: string; Icon: IconType }[] {
+  const { streaming: m, social: n } = settings;
+  const all: { key: string; label: string; raw: string; Icon: IconType }[] = [
+    { key: 'spotify', label: 'Écouter sur Spotify', raw: m.spotify, Icon: SiSpotify },
+    { key: 'deezer', label: 'Écouter sur Deezer', raw: m.deezer, Icon: SiDeezer },
+    { key: 'appleMusic', label: 'Écouter sur Apple Music', raw: m.appleMusic, Icon: SiApplemusic },
+    { key: 'bandcamp', label: 'Fatras sur Bandcamp', raw: n.bandcamp, Icon: SiBandcamp },
+    { key: 'youtube', label: 'Fatras sur YouTube', raw: n.youtube || m.youtube, Icon: SiYoutube },
+    { key: 'facebook', label: 'Fatras sur Facebook', raw: n.facebook, Icon: SiFacebook },
+    { key: 'instagram', label: 'Fatras sur Instagram', raw: n.instagram, Icon: SiInstagram },
+    { key: 'tiktok', label: 'Fatras sur TikTok', raw: n.tiktok, Icon: SiTiktok },
+    { key: 'linkedin', label: 'Fatras sur LinkedIn', raw: n.linkedin, Icon: FaLinkedinIn },
+    { key: 'bandsintown', label: 'Fatras sur Bandsintown', raw: n.bandsintown, Icon: SiBandsintown },
+  ];
+  return all.flatMap(({ raw, ...l }) => {
+    const url = safeExternalUrl(raw);
+    return url ? [{ ...l, url }] : [];
+  });
+}
 
 const LEGAL = [
   { to: '/mentions-legales', label: 'Mentions légales' },
@@ -22,24 +35,19 @@ const LEGAL = [
 
 export const OnePageFooter: React.FC = () => {
   const { settings } = useOnePageSettings();
-  const social = SOCIAL.map((s) => ({ ...s, url: safeExternalUrl(settings.social[s.key]) })).filter((s) => s.url);
+  const links = footerLinks(settings);
   return (
   <footer className="border-t border-border px-4 py-10 md:px-10">
     <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
       <div>
         <p className="font-display text-3xl uppercase tracking-[0.12em]">Fatras</p>
-        <StreamingLinks
-          streaming={settings.streaming}
-          className="mt-4 gap-x-6"
-          linkClassName="text-xs text-muted-foreground hover:text-primary"
-        />
-        {social.length > 0 && (
-          <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-3" aria-label="Réseaux sociaux">
-            {social.map((s) => (
-              <li key={s.key}>
-                <a href={s.url!} target="_blank" rel="noopener noreferrer" aria-label={`Fatras sur ${s.label}`}
-                  className="text-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground transition-colors hover:text-primary">
-                  {s.label}
+        {links.length > 0 && (
+          <ul className="mt-5 flex flex-wrap gap-2" aria-label="Écouter et suivre Fatras">
+            {links.map(({ key, label, url, Icon }) => (
+              <li key={key}>
+                <a href={url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}
+                  className="flex h-11 w-11 items-center justify-center border border-border text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
                 </a>
               </li>
             ))}
