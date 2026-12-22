@@ -17,7 +17,7 @@ export interface OnePageSettings {
   musicText: string;
   player: PlayerChoice;
   streaming: { spotify: string; deezer: string; appleMusic: string; youtube: string };
-  social: { facebook: string; instagram: string; youtube: string; tiktok: string };
+  social: { facebook: string; instagram: string; youtube: string; linkedin: string; bandcamp: string; bandsintown: string; tiktok: string };
 }
 
 export const defaultOnePageSettings: OnePageSettings = {
@@ -37,7 +37,15 @@ export const defaultOnePageSettings: OnePageSettings = {
     appleMusic: 'https://music.apple.com/fr/artist/fatras/288406619',
     youtube: '',
   },
-  social: { facebook: '', instagram: '', youtube: '', tiktok: '' },
+  social: {
+    facebook: 'https://www.facebook.com/fatras/',
+    instagram: 'https://www.instagram.com/fatras_musique',
+    youtube: 'https://www.youtube.com/@fatrasmusique',
+    linkedin: 'https://linkedin.com/company/compagnie-fatras/',
+    bandcamp: 'https://fatras.bandcamp.com/',
+    bandsintown: 'https://www.bandsintown.com/a/657532',
+    tiktok: '',
+  },
 };
 
 const str = (v: unknown, fallback: string) => (typeof v === 'string' ? v : fallback);
@@ -73,6 +81,9 @@ export function parseOnePageSettings(raw: unknown): OnePageSettings {
       facebook: str(n.facebook, d.social.facebook),
       instagram: str(n.instagram, d.social.instagram),
       youtube: str(n.youtube, d.social.youtube),
+      linkedin: str(n.linkedin, d.social.linkedin),
+      bandcamp: str(n.bandcamp, d.social.bandcamp),
+      bandsintown: str(n.bandsintown, d.social.bandsintown),
       tiktok: str(n.tiktok, d.social.tiktok),
     },
   };

@@ -8,6 +8,9 @@ const SOCIAL = [
   { key: 'facebook', label: 'Facebook' },
   { key: 'instagram', label: 'Instagram' },
   { key: 'youtube', label: 'YouTube' },
+  { key: 'linkedin', label: 'LinkedIn' },
+  { key: 'bandcamp', label: 'Bandcamp' },
+  { key: 'bandsintown', label: 'Bandsintown' },
   { key: 'tiktok', label: 'TikTok' },
 ] as const;
 

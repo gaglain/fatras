@@ -21,6 +21,9 @@ const SOCIAL_FIELDS: { key: keyof OnePageSettings['social']; label: string; plac
   { key: 'facebook', label: 'Facebook', placeholder: 'https://www.facebook.com/…' },
   { key: 'instagram', label: 'Instagram', placeholder: 'https://www.instagram.com/…' },
   { key: 'youtube', label: 'YouTube', placeholder: 'https://www.youtube.com/@…' },
+  { key: 'linkedin', label: 'LinkedIn', placeholder: 'https://linkedin.com/company/…' },
+  { key: 'bandcamp', label: 'Bandcamp', placeholder: 'https://….bandcamp.com/' },
+  { key: 'bandsintown', label: 'Bandsintown', placeholder: 'https://www.bandsintown.com/a/…' },
   { key: 'tiktok', label: 'TikTok', placeholder: 'https://www.tiktok.com/@…' },
 ];
 
