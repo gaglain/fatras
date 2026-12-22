@@ -17,3 +17,10 @@ describe('searchItems', () => {
   it('ne renvoie rien si un mot ne correspond pas', () => expect(ids('stephane huc')).toEqual([]));
   it('borne le nombre de résultats', () => expect(searchItems(contacts, '', text, 1)).toHaveLength(1));
 });
+
+describe('ligatures', () => {
+  it('trouve « Sœur » en tapant « soeur »', () => {
+    const items = [{ n: 'Compagnie Sœur Anne' }, { n: 'Autre' }];
+    expect(searchItems(items, 'soeur', (i) => [i.n])).toEqual([items[0]]);
+  });
+});

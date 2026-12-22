@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -60,6 +60,8 @@ export const TaskEditor: React.FC<TaskEditorProps> = ({
   const [contactCleared, setContactCleared] = useState(false);
   const [eventCleared, setEventCleared] = useState(false);
   const [artistCleared, setArtistCleared] = useState(false);
+  // Une fois qu'un lien est choisi ou retiré à la main, les rechargements de données ne le remplacent plus.
+  const picked = useRef({ contact: false, event: false, artist: false });
 
   // Réinitialiser les états quand la tâche change
   useEffect(() => {
@@ -84,6 +86,7 @@ export const TaskEditor: React.FC<TaskEditorProps> = ({
     setSelectedContact(null);
     setSelectedEvent(null);
     setSelectedArtist(null);
+    picked.current = { contact: false, event: false, artist: false };
   }, [task.id]); // Only reset when task ID changes
 
   // Mettre à jour selectedContact quand les contacts sont chargés ou la tâche change
@@ -92,7 +95,7 @@ export const TaskEditor: React.FC<TaskEditorProps> = ({
     let cancelled = false;
 
     const resolveContact = async () => {
-      if (!task.contact_id || contactCleared) return;
+      if (!task.contact_id || contactCleared || picked.current.contact) return;
 
       const foundContact = contacts.find(c => c.id === task.contact_id);
       if (foundContact) {
@@ -107,7 +110,7 @@ export const TaskEditor: React.FC<TaskEditorProps> = ({
         .eq('id', task.contact_id)
         .maybeSingle();
 
-      if (!cancelled && data && !error) {
+      if (!cancelled && data && !error && !picked.current.contact) {
         setSelectedContact(data);
       }
     };
@@ -121,7 +124,7 @@ export const TaskEditor: React.FC<TaskEditorProps> = ({
 
   // Mettre à jour selectedEvent quand les events sont chargés ou la tâche change
   useEffect(() => {
-    if (task.event_id && events.length > 0 && !eventCleared) {
+    if (task.event_id && events.length > 0 && !eventCleared && !picked.current.event) {
       const foundEvent = events.find(e => e.id === task.event_id);
       if (foundEvent) {
         setSelectedEvent(foundEvent);
@@ -131,7 +134,7 @@ export const TaskEditor: React.FC<TaskEditorProps> = ({
 
   // Mettre à jour selectedArtist quand les artistes sont chargés ou la tâche change
   useEffect(() => {
-    if (task.artist_id && Array.isArray(artists) && artists.length > 0 && !artistCleared) {
+    if (task.artist_id && Array.isArray(artists) && artists.length > 0 && !artistCleared && !picked.current.artist) {
       const foundArtist = (artists as any[]).find((a: any) => a.id === task.artist_id);
       if (foundArtist) {
         setSelectedArtist(foundArtist);
@@ -344,6 +347,7 @@ export const TaskEditor: React.FC<TaskEditorProps> = ({
             <UniversalSearch
               filterTypes={['contact']}
               onSelect={(item) => {
+                picked.current.contact = true;
                 setSelectedContact(item.data);
                 setContactCleared(false);
               }}
@@ -353,10 +357,12 @@ export const TaskEditor: React.FC<TaskEditorProps> = ({
             {selectedContact && (
               <div className="text-sm text-muted-foreground mt-1">
                 Contact sélectionné: {selectedContact.external_id && `${selectedContact.external_id} - `}{selectedContact.first_name} {selectedContact.last_name}
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => {
+                    picked.current.contact = true;
                     setSelectedContact(null);
                     setContactCleared(true);
                   }}
@@ -373,6 +379,7 @@ export const TaskEditor: React.FC<TaskEditorProps> = ({
             <UniversalSearch
               filterTypes={['event']}
               onSelect={(item) => {
+                picked.current.event = true;
                 setSelectedEvent(item.data);
                 setEventCleared(false);
               }}
@@ -382,10 +389,12 @@ export const TaskEditor: React.FC<TaskEditorProps> = ({
             {selectedEvent && (
               <div className="text-sm text-muted-foreground mt-1">
                 Événement sélectionné: {selectedEvent.external_id && `${selectedEvent.external_id} - `}{selectedEvent.title}
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => {
+                    picked.current.event = true;
                     setSelectedEvent(null);
                     setEventCleared(true);
                   }}
@@ -402,6 +411,7 @@ export const TaskEditor: React.FC<TaskEditorProps> = ({
             <UniversalSearch
               filterTypes={['artist']}
               onSelect={(item) => {
+                picked.current.artist = true;
                 setSelectedArtist(item.data);
                 setArtistCleared(false);
               }}
@@ -412,9 +422,11 @@ export const TaskEditor: React.FC<TaskEditorProps> = ({
               <div className="text-sm text-muted-foreground mt-1">
                 Spectacle sélectionné: {selectedArtist.name}
                 <Button
+                  type="button"
                   variant="ghost"
                   size="sm"
                   onClick={() => {
+                    picked.current.artist = true;
                     setSelectedArtist(null);
                     setArtistCleared(true);
                   }}

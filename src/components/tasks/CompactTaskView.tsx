@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { CheckCircle2, Circle, Trash } from 'lucide-react';
+import { CheckCircle2, Circle, Trash, User } from 'lucide-react';
+import { useContacts } from '@/hooks/useContacts';
 import { Task } from '@/hooks/useTasks';
 import { TaskExecuteButton } from './TaskExecuteButton';
 import { useConfirm } from '@/components/ui/confirm-dialog';
@@ -27,6 +28,11 @@ export const CompactTaskView: React.FC<CompactTaskViewProps> = ({
   onSelectAll
 }) => {
   const confirmAction = useConfirm();
+  const { contacts } = useContacts();
+  const contactNames = useMemo(
+    () => new Map(contacts.map((c) => [c.id, `${c.first_name} ${c.last_name}`.trim()])),
+    [contacts]
+  );
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case 'urgent': return 'text-red-600';
@@ -117,6 +123,12 @@ export const CompactTaskView: React.FC<CompactTaskViewProps> = ({
                   >
                     {task.title}
                   </span>
+                  {task.contact_id && contactNames.get(task.contact_id) && (
+                    <span className="hidden sm:inline-flex items-center gap-1 text-xs text-muted-foreground shrink-0 max-w-[14rem] truncate" title="Contact lié">
+                      <User className="h-3 w-3" />
+                      {contactNames.get(task.contact_id)}
+                    </span>
+                  )}
                 </div>
                 
                 {/* Right side: metadata + actions */}

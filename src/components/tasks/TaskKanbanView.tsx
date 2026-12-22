@@ -1,9 +1,10 @@
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useMemo } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { GripVertical, Calendar, AlertCircle, Trash, Plus } from 'lucide-react';
+import { GripVertical, Calendar, AlertCircle, Trash, Plus, User } from 'lucide-react';
+import { useContacts } from '@/hooks/useContacts';
 import { Task } from '@/hooks/useTasks';
 import { TaskExecuteButton } from './TaskExecuteButton';
 import { cn } from '@/lib/utils';
@@ -53,6 +54,11 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
   const [dragOverColumn, setDragOverColumn] = useState<string | null>(null);
   const dragCounter = useRef<Record<string, number>>({});
   const confirmAction = useConfirm();
+  const { contacts } = useContacts();
+  const contactNames = useMemo(
+    () => new Map(contacts.map((c) => [c.id, `${c.first_name} ${c.last_name}`.trim()])),
+    [contacts]
+  );
 
   const handleDragStart = useCallback((e: React.DragEvent, taskId: string) => {
     setDraggedTaskId(taskId);
@@ -200,6 +206,12 @@ export const TaskKanbanView: React.FC<TaskKanbanViewProps> = ({
 
                         {/* Meta info */}
                         <div className="flex items-center gap-2 flex-wrap">
+                          {task.contact_id && contactNames.get(task.contact_id) && (
+                            <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground max-w-full truncate" title="Contact lié">
+                              <User className="h-3 w-3" />
+                              {contactNames.get(task.contact_id)}
+                            </span>
+                          )}
                           {task.due_date && (
                             <span className={cn(
                               'inline-flex items-center gap-1 text-[11px]',

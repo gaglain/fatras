@@ -48,7 +48,7 @@ export const UniversalSearch = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [internalSelection, setInternalSelection] = useState<SearchItem[]>(selectedItems);
 
-  const { contacts } = useContacts();
+  const { contacts, loading: contactsLoading } = useContacts();
   const { events } = useEvents();
   const { tasks } = useTasks();
   const { artists } = useCentralizedData();
@@ -200,7 +200,7 @@ export const UniversalSearch = ({
       )}
 
       {/* Déclencheur de recherche */}
-      <Dialog open={open} onOpenChange={setOpen} modal={false}>
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button variant="outline" className={typeof triggerText === 'string' ? "w-full justify-start text-left" : "px-3"}>
             {typeof triggerText !== 'string' ? (
@@ -244,7 +244,9 @@ export const UniversalSearch = ({
             <div className="max-h-96 overflow-y-auto space-y-2">
               {filteredItems.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
-                  {searchTerm ? 'Aucun résultat trouvé' : 'Tapez pour rechercher'}
+                  {filterTypes.includes('contact') && contactsLoading
+                    ? 'Chargement des contacts…'
+                    : searchTerm ? 'Aucun résultat trouvé' : 'Tapez pour rechercher'}
                 </div>
               ) : (
                 filteredItems.map((item) => (
