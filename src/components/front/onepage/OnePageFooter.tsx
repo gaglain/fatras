@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { OnePageSettings } from '@/lib/onePageSettings';
+import { useOnePageSettings } from '@/hooks/useOnePageSettings';
 import { StreamingLinks } from './StreamingLinks';
 
 const LEGAL = [
@@ -9,7 +9,9 @@ const LEGAL = [
   { to: '/politique-confidentialite', label: 'Politique de confidentialité' },
 ];
 
-export const OnePageFooter: React.FC<{ settings: OnePageSettings }> = ({ settings }) => (
+export const OnePageFooter: React.FC = () => {
+  const { settings } = useOnePageSettings();
+  return (
   <footer className="border-t border-border px-4 py-10 md:px-10">
     <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
       <div>
@@ -29,3 +31,4 @@ export const OnePageFooter: React.FC<{ settings: OnePageSettings }> = ({ setting
     <p className="mt-8 text-xs text-muted-foreground">© {new Date().getFullYear()} Fatras. Tous droits réservés.</p>
   </footer>
 );
+};

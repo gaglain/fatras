@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
@@ -19,12 +18,18 @@ import {
   Music,
   FileText,
   Video,
-  Calendar,
-  MapPin,
   Download,
   ArrowLeft,
-  Plane
+  ArrowUpRight,
+  Image as ImageIcon
 } from 'lucide-react';
+
+const TABS = [
+  { value: 'about', label: 'À propos' },
+  { value: 'media', label: 'Médias' },
+  { value: 'documents', label: 'Documents' },
+  { value: 'tour', label: 'Tournée' },
+];
 
 export const FrontArtistDetail: React.FC = () => {
   const { id: slugOrId } = useParams();
@@ -32,6 +37,8 @@ export const FrontArtistDetail: React.FC = () => {
   const [artist, setArtist] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [tourDates, setTourDates] = useState<any[]>([]);
+  const [photo, setPhoto] = useState<string | null>(null);
+  const [searchParams, setSearchParams] = useSearchParams();
 
   useEffect(() => {
     loadArtistData();
@@ -98,9 +105,9 @@ export const FrontArtistDetail: React.FC = () => {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold mb-4">Artiste non trouvé</h2>
+          <h2 className="text-2xl font-bold mb-4">Spectacle non trouvé</h2>
           <Button onClick={() => navigate('/artistes')}>
-            Retour aux artistes
+            Retour aux spectacles
           </Button>
         </div>
       </div>
@@ -114,6 +121,33 @@ export const FrontArtistDetail: React.FC = () => {
 
   const seoKeywords = `${artist.name}, spectacle de rue musical, spectacle musical de rue, concert théâtre, théâtre de rue musical, spectacle participatif, spectacle interactif public, spectacle arts de la rue, Fatras`;
 
+  const tab = TABS.some((x) => x.value === searchParams.get('onglet')) ? searchParams.get('onglet')! : 'about';
+  const setTab = (value: string) =>
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (value === 'about') next.delete('onglet'); else next.set('onglet', value);
+      return next;
+    }, { replace: true });
+
+  const links = [
+    artist.contact_email && { href: `mailto:${artist.contact_email}`, label: 'Email', icon: Mail },
+    artist.contact_phone && { href: `tel:${artist.contact_phone}`, label: 'Téléphone', icon: Phone },
+    artist.website && { href: artist.website, label: 'Site web', icon: Globe, external: true },
+    artist.facebook && { href: artist.facebook, label: 'Facebook', icon: Facebook, external: true },
+    artist.instagram && { href: artist.instagram, label: 'Instagram', icon: Instagram, external: true },
+    artist.twitter && { href: artist.twitter, label: 'Twitter', icon: Twitter, external: true },
+    artist.youtube && { href: artist.youtube, label: 'YouTube', icon: Youtube, external: true },
+  ].filter(Boolean) as { href: string; label: string; icon: React.ElementType; external?: boolean }[];
+
+  const documents = [
+    { url: artist.tech_sheet_pdf_url, label: 'Fiche technique' },
+    { url: artist.presentation_pdf_url, label: 'Dossier de présentation' },
+    { url: artist.press_kit_url, label: 'Dossier de presse' },
+  ].filter((d) => d.url);
+
+  const photos: string[] = artist.official_photos || [];
+  const sectionTitle = 'flex items-center gap-2 text-2xl mb-5';
+
   return (
     <>
       <SEOHead 
@@ -122,348 +156,203 @@ export const FrontArtistDetail: React.FC = () => {
         keywords={seoKeywords}
         url={`https://fatras.net/artistes/${artist.slug || artist.id}`}
       />
-      
-      <main className="min-h-screen py-12 px-4 bg-background">
-        <article className="container mx-auto max-w-6xl">
-          <Button 
-            variant="ghost" 
-            onClick={() => navigate('/artistes')}
-            className="mb-6"
-          >
-            <ArrowLeft className="h-4 w-4 mr-2" />
-            Retour aux spectacles
-          </Button>
 
-          {/* Hero Section */}
-          <div className="mb-12">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
-              <div className="md:col-span-1">
-                {artist.image && (
-                  <div className="bg-muted rounded-lg overflow-hidden">
-                    <img 
-                      src={artist.image} 
-                      alt={artist.name}
-                      className="w-full aspect-square object-contain"
-                    />
-                  </div>
-                )}
+      <article>
+        {/* En-tête */}
+        <header className="grid lg:grid-cols-2">
+          <div className="flex flex-col justify-between gap-10 px-4 py-10 md:px-10 md:py-16">
+            <Link to="/artistes" className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground hover:text-primary">
+              <ArrowLeft className="h-4 w-4" />Tous les spectacles
+            </Link>
+
+            <div>
+              <p className="eyebrow">
+                {[artist.genre, artist.is_touring ? 'Disponible en tournée' : null].filter(Boolean).join(' · ')}
+              </p>
+              <h1 className="mt-4 text-5xl md:text-7xl">{artist.name}</h1>
+              {artist.short_description && (
+                <div className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground prose prose-lg" dangerouslySetInnerHTML={{ __html: sanitizeHtml(artist.short_description) }} />
+              )}
+            </div>
+
+            <div>
+              <div className="border-t border-border pt-6">
+                <p className="font-display text-xl">Vous programmez {artist.name} ?</p>
+                <p className="mt-1 mb-4 text-sm text-muted-foreground">
+                  Indiquez votre date ou votre période, nous revenons vers vous avec nos disponibilités et un devis.
+                </p>
+                <ShowBookingRequestDialog artistId={artist.id} artistName={artist.name} />
               </div>
-              
-              <div className="md:col-span-2 space-y-6">
-                <div>
-                  <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-2">
-                    {artist.name}
-                  </h1>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {artist.genre && (
-                      <Badge variant="outline" className="text-lg px-4 py-1">
-                        {artist.genre}
-                      </Badge>
-                    )}
-                    {artist.is_touring && (
-                      <Badge className="bg-green-100 text-green-800 border-green-200 text-lg px-4 py-1">
-                        <Plane className="h-4 w-4 mr-2" />
-                        Disponible en tournée
-                      </Badge>
-                    )}
-                  </div>
-                </div>
-
-                {artist.short_description && (
-                  <div className="text-xl text-muted-foreground leading-relaxed prose prose-lg max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeHtml(artist.short_description) }} />
-                )}
-
-                {/* Demande de date */}
-                <div className="rounded-lg border-2 border-primary/30 bg-primary/5 p-4 sm:p-5">
-                  <p className="font-semibold mb-1">Vous programmez {artist.name} ?</p>
-                  <p className="text-sm text-muted-foreground mb-3">
-                    Indiquez votre date ou votre période, nous revenons vers vous avec nos disponibilités et un devis.
-                  </p>
-                  <ShowBookingRequestDialog artistId={artist.id} artistName={artist.name} />
-                </div>
-
-
-
-                {/* Contact & Social */}
-                <div className="flex flex-wrap gap-3">
-                  {artist.contact_email && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={`mailto:${artist.contact_email}`}>
-                        <Mail className="h-4 w-4 mr-2" />
-                        Email
+              {links.length > 0 && (
+                <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
+                  {links.map(({ href, label, icon: Icon, external }) => (
+                    <li key={label}>
+                      <a href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] hover:text-primary">
+                        <Icon className="h-4 w-4" />{label}
                       </a>
-                    </Button>
-                  )}
-                  {artist.contact_phone && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={`tel:${artist.contact_phone}`}>
-                        <Phone className="h-4 w-4 mr-2" />
-                        Téléphone
-                      </a>
-                    </Button>
-                  )}
-                  {artist.website && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={artist.website} target="_blank" rel="noopener noreferrer">
-                        <Globe className="h-4 w-4 mr-2" />
-                        Site Web
-                      </a>
-                    </Button>
-                  )}
-                  {artist.facebook && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={artist.facebook} target="_blank" rel="noopener noreferrer">
-                        <Facebook className="h-4 w-4" />
-                      </a>
-                    </Button>
-                  )}
-                  {artist.instagram && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={artist.instagram} target="_blank" rel="noopener noreferrer">
-                        <Instagram className="h-4 w-4" />
-                      </a>
-                    </Button>
-                  )}
-                  {artist.twitter && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={artist.twitter} target="_blank" rel="noopener noreferrer">
-                        <Twitter className="h-4 w-4" />
-                      </a>
-                    </Button>
-                  )}
-                  {artist.youtube && (
-                    <Button variant="outline" size="sm" asChild>
-                      <a href={artist.youtube} target="_blank" rel="noopener noreferrer">
-                        <Youtube className="h-4 w-4" />
-                      </a>
-                    </Button>
-                  )}
-                </div>
-              </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
           </div>
 
-          {/* Tabs Section */}
-          <Tabs defaultValue="about" className="w-full">
-            <TabsList className="grid w-full grid-cols-4 mb-8">
-              <TabsTrigger value="about">À propos</TabsTrigger>
-              <TabsTrigger value="media">Médias</TabsTrigger>
-              <TabsTrigger value="documents">Documents</TabsTrigger>
-              <TabsTrigger value="tour">Tournée</TabsTrigger>
-            </TabsList>
+          {artist.image && (
+            <div className="order-first bg-muted lg:order-none">
+              <img src={artist.image} alt={artist.name} className="h-full max-h-[80vh] w-full object-cover lg:max-h-none" />
+            </div>
+          )}
+        </header>
 
-            {/* À propos */}
-            <TabsContent value="about">
-              <Card>
-                <CardContent className="p-8">
-                  <h2 className="text-2xl font-bold mb-4">Présentation</h2>
-                  <div className="prose prose-lg max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeHtml(artist.presentation_text || artist.bio || "Aucune présentation disponible.") }} />
-                </CardContent>
-              </Card>
-            </TabsContent>
+        {/* Onglets */}
+        <Tabs value={tab} onValueChange={setTab} className="px-4 py-10 md:px-10 md:py-16">
+          <TabsList className="mb-10 h-auto w-full justify-start gap-6 overflow-x-auto rounded-none border-b border-border bg-transparent p-0 md:gap-10">
+            {TABS.map((x) => (
+              <TabsTrigger key={x.value} value={x.value}
+                className="rounded-none border-b-2 border-transparent px-0 pb-3 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:text-foreground data-[state=active]:shadow-none">
+                {x.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
 
-            {/* Médias */}
-            <TabsContent value="media" className="space-y-6">
-              {/* Photos */}
-              {artist.official_photos && artist.official_photos.length > 0 && (
-                <Card>
-                  <CardContent className="p-6">
-                    <h3 className="text-xl font-bold mb-4 flex items-center">
-                      <FileText className="h-5 w-5 mr-2" />
-                      Photos
-                    </h3>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                      {artist.official_photos.map((photo: string, index: number) => (
-                        <div key={index} className="bg-muted rounded-lg overflow-hidden">
-                          <img 
-                            src={photo} 
-                            alt={`${artist.name} - Photo ${index + 1}`}
-                            className="w-full aspect-square object-contain cursor-pointer hover:opacity-90 transition-opacity"
-                            onClick={() => window.open(photo, '_blank')}
-                          />
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
+          {/* À propos */}
+          <TabsContent value="about">
+            <div className="grid gap-8 lg:grid-cols-[1fr_2fr] lg:gap-16">
+              <h2 className="text-4xl md:text-5xl">Présentation</h2>
+              <div className="prose prose-lg max-w-none" dangerouslySetInnerHTML={{ __html: sanitizeHtml(artist.presentation_text || artist.bio || "Aucune présentation disponible.") }} />
+            </div>
+          </TabsContent>
 
-              {/* Vidéo */}
-              {artist.video_url && (
-                <Card>
-                  <CardContent className="p-6">
-                    <h3 className="text-xl font-bold mb-4 flex items-center">
-                      <Video className="h-5 w-5 mr-2" />
-                      Vidéo
-                    </h3>
-                    <div className="aspect-video rounded-lg overflow-hidden bg-muted">
-                      <iframe
-                        src={(() => {
-                          const url = artist.video_url;
-                          if (url.includes('youtube.com') || url.includes('youtu.be')) {
-                            const videoId = url.includes('youtu.be') 
-                              ? url.split('youtu.be/')[1]?.split('?')[0]
-                              : url.split('v=')[1]?.split('&')[0];
-                            return `https://www.youtube.com/embed/${videoId}`;
-                          }
-                          if (url.includes('vimeo.com')) {
-                            const videoId = url.split('vimeo.com/')[1]?.split('?')[0];
-                            return `https://player.vimeo.com/video/${videoId}`;
-                          }
-                          if (url.includes('dailymotion.com')) {
-                            const videoId = url.split('video/')[1]?.split('?')[0];
-                            return `https://www.dailymotion.com/embed/video/${videoId}`;
-                          }
-                          return url;
-                        })()}
-                        className="w-full h-full"
-                        allowFullScreen
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      />
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              {/* Audio */}
-              {artist.audio_files && artist.audio_files.length > 0 && (
-                <Card>
-                  <CardContent className="p-6">
-                    <h3 className="text-xl font-bold mb-4 flex items-center">
-                      <Music className="h-5 w-5 mr-2" />
-                      Extraits Audio
-                    </h3>
-                    <div className="space-y-4">
-                      {artist.audio_files.map((audio: any, index: number) => (
-                        <div key={index} className="p-4 bg-muted rounded-lg">
-                          <p className="font-medium mb-2">{audio.name || `Audio ${index + 1}`}</p>
-                          {audio.type === 'link' ? (
-                            <Button asChild className="w-full">
-                              <a href={audio.url} target="_blank" rel="noopener noreferrer">
-                                <Music className="h-4 w-4 mr-2" />
-                                Écouter sur {audio.name}
-                              </a>
-                            </Button>
-                          ) : (
-                            <audio controls className="w-full">
-                              <source src={audio.url} type="audio/mpeg" />
-                            </audio>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-            </TabsContent>
-
-            {/* Documents */}
-            <TabsContent value="documents" className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {artist.tech_sheet_pdf_url && (
-                  <Card>
-                    <CardContent className="p-6 text-center">
-                      <FileText className="h-12 w-12 mx-auto mb-4 text-primary" />
-                      <h3 className="font-bold mb-2">Fiche Technique</h3>
-                      <Button asChild className="w-full">
-                        <a href={artist.tech_sheet_pdf_url} target="_blank" rel="noopener noreferrer">
-                          <Download className="h-4 w-4 mr-2" />
-                          Télécharger
-                        </a>
-                      </Button>
-                    </CardContent>
-                  </Card>
-                )}
-                {artist.presentation_pdf_url && (
-                  <Card>
-                    <CardContent className="p-6 text-center">
-                      <FileText className="h-12 w-12 mx-auto mb-4 text-primary" />
-                      <h3 className="font-bold mb-2">Dossier de Présentation</h3>
-                      <Button asChild className="w-full">
-                        <a href={artist.presentation_pdf_url} target="_blank" rel="noopener noreferrer">
-                          <Download className="h-4 w-4 mr-2" />
-                          Télécharger
-                        </a>
-                      </Button>
-                    </CardContent>
-                  </Card>
-                )}
-                {artist.press_kit_url && (
-                  <Card>
-                    <CardContent className="p-6 text-center">
-                      <FileText className="h-12 w-12 mx-auto mb-4 text-primary" />
-                      <h3 className="font-bold mb-2">Dossier de Presse</h3>
-                      <Button asChild className="w-full">
-                        <a href={artist.press_kit_url} target="_blank" rel="noopener noreferrer">
-                          <Download className="h-4 w-4 mr-2" />
-                          Télécharger
-                        </a>
-                      </Button>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-              {!artist.tech_sheet_pdf_url && !artist.presentation_pdf_url && !artist.press_kit_url && (
-                <Card>
-                  <CardContent className="p-12 text-center text-muted-foreground">
-                    <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p>Aucun document disponible pour le moment.</p>
-                  </CardContent>
-                </Card>
-              )}
-            </TabsContent>
-
-            {/* Tournée */}
-            <TabsContent value="tour">
-              {tourDates.length > 0 ? (
-                <div className="space-y-4">
-                  {tourDates.map((event) => (
-                    <Card key={event.id}>
-                      <CardContent className="p-6">
-                        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                          <div className="flex-1">
-                            <h3 className="text-xl font-bold mb-2">{event.title}</h3>
-                            <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                              <div className="flex items-center">
-                                <Calendar className="h-4 w-4 mr-2" />
-                                {new Date(event.start_date).toLocaleDateString('fr-FR', {
-                                  weekday: 'long',
-                                  year: 'numeric',
-                                  month: 'long',
-                                  day: 'numeric'
-                                })}
-                              </div>
-                              <div className="flex items-center">
-                                <MapPin className="h-4 w-4 mr-2" />
-                                {event.venue && `${event.venue}, `}{event.city}
-                              </div>
-                            </div>
-                          </div>
-                          <Badge className={
-                            event.status === 'confirmed' ? 'bg-green-100 text-green-800' :
-                            event.status === 'option' ? 'bg-orange-100 text-orange-800' :
-                            'bg-gray-100 text-gray-800'
-                          }>
-                            {event.status === 'confirmed' ? 'Confirmé' : 
-                             event.status === 'option' ? 'Option' : event.status}
-                          </Badge>
-                        </div>
-                      </CardContent>
-                    </Card>
+          {/* Médias */}
+          <TabsContent value="media" className="space-y-14">
+            {photos.length > 0 && (
+              <section>
+                <h3 className={sectionTitle}><ImageIcon className="h-5 w-5" />Photos</h3>
+                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                  {photos.map((photo, index) => (
+                    <button key={index} type="button" onClick={() => setPhoto(photo)} className="group relative aspect-square overflow-hidden bg-muted" aria-label={`Agrandir la photo ${index + 1}`}>
+                      <img src={photo} alt={`${artist.name} - Photo ${index + 1}`} loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                    </button>
                   ))}
                 </div>
-              ) : (
-                <Card>
-                  <CardContent className="p-12 text-center text-muted-foreground">
-                    <Calendar className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                    <p>Aucune date de tournée programmée pour le moment.</p>
-                  </CardContent>
-                </Card>
-              )}
-            </TabsContent>
-          </Tabs>
-        </article>
-      </main>
+              </section>
+            )}
+
+            {artist.video_url && (
+              <section>
+                <h3 className={sectionTitle}><Video className="h-5 w-5" />Vidéo</h3>
+                <div className="aspect-video max-w-5xl overflow-hidden bg-muted">
+                  <iframe
+                    title={`Vidéo — ${artist.name}`}
+                    src={(() => {
+                      const url = artist.video_url;
+                      if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                        const videoId = url.includes('youtu.be') 
+                          ? url.split('youtu.be/')[1]?.split('?')[0]
+                          : url.split('v=')[1]?.split('&')[0];
+                        return `https://www.youtube.com/embed/${videoId}`;
+                      }
+                      if (url.includes('vimeo.com')) {
+                        const videoId = url.split('vimeo.com/')[1]?.split('?')[0];
+                        return `https://player.vimeo.com/video/${videoId}`;
+                      }
+                      if (url.includes('dailymotion.com')) {
+                        const videoId = url.split('video/')[1]?.split('?')[0];
+                        return `https://www.dailymotion.com/embed/video/${videoId}`;
+                      }
+                      return url;
+                    })()}
+                    className="w-full h-full"
+                    allowFullScreen
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  />
+                </div>
+              </section>
+            )}
+
+            {artist.audio_files && artist.audio_files.length > 0 && (
+              <section>
+                <h3 className={sectionTitle}><Music className="h-5 w-5" />Extraits audio</h3>
+                <ul className="max-w-3xl border-t border-border">
+                  {artist.audio_files.map((audio: any, index: number) => (
+                    <li key={index} className="border-b border-border py-4">
+                      <p className="font-medium mb-2">{audio.name || `Audio ${index + 1}`}</p>
+                      {audio.type === 'link' ? (
+                        <a href={audio.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary hover:underline">
+                          Écouter sur {audio.name}<ArrowUpRight className="h-4 w-4" />
+                        </a>
+                      ) : (
+                        <audio controls className="w-full">
+                          <source src={audio.url} type="audio/mpeg" />
+                        </audio>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {photos.length === 0 && !artist.video_url && !(artist.audio_files && artist.audio_files.length > 0) && (
+              <p className="text-muted-foreground">Aucun média disponible pour le moment.</p>
+            )}
+          </TabsContent>
+
+          {/* Documents */}
+          <TabsContent value="documents">
+            {documents.length > 0 ? (
+              <ul className="max-w-3xl border-t border-border">
+                {documents.map((doc) => (
+                  <li key={doc.label}>
+                    <a href={doc.url} target="_blank" rel="noopener noreferrer" className="group flex items-center justify-between gap-4 border-b border-border py-5 hover:text-primary">
+                      <span className="flex items-center gap-3 font-display text-xl md:text-2xl"><FileText className="h-5 w-5" />{doc.label}</span>
+                      <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em]"><Download className="h-4 w-4" />Télécharger</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">Aucun document disponible pour le moment.</p>
+            )}
+          </TabsContent>
+
+          {/* Tournée */}
+          <TabsContent value="tour">
+            {tourDates.length > 0 ? (
+              <ul className="border-t border-border">
+                {tourDates.map((event) => {
+                  const date = new Date(event.start_date);
+                  return (
+                    <li key={event.id} className="grid grid-cols-[4.5rem_1fr] items-center gap-x-4 gap-y-1 border-b border-border py-5 md:grid-cols-[9rem_1fr_auto] md:gap-x-8">
+                      <time dateTime={event.start_date}>
+                        <span className="block font-display text-4xl leading-none md:text-5xl">{date.toLocaleDateString('fr-FR', { day: '2-digit' })}</span>
+                        <span className="mt-1 block text-xs uppercase tracking-[0.14em] text-muted-foreground">{date.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' })}</span>
+                      </time>
+                      <div>
+                        <h3 className="text-xl md:text-2xl">{event.title}</h3>
+                        <p className="text-sm text-muted-foreground">{[event.venue, event.city].filter(Boolean).filter((v: string, i: number, arr: string[]) => arr.indexOf(v) === i).join(', ')}</p>
+                      </div>
+                      <span className={`col-start-2 w-fit border px-3 py-1 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] md:col-start-auto ${event.status === 'confirmed' ? 'border-foreground' : 'border-primary text-primary'}`}>
+                        {event.status === 'confirmed' ? 'Confirmé' : event.status === 'option' ? 'Option' : event.status}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">Aucune date de tournée programmée pour le moment.</p>
+            )}
+          </TabsContent>
+        </Tabs>
+      </article>
+
+      <Dialog open={!!photo} onOpenChange={(o) => !o && setPhoto(null)}>
+        <DialogContent className="max-w-5xl border-0 bg-transparent p-0 shadow-none">
+          <DialogTitle className="sr-only">{artist.name}</DialogTitle>
+          {photo && <img src={photo} alt={artist.name} className="max-h-[85vh] w-full object-contain" />}
+        </DialogContent>
+      </Dialog>
     </>
   );
 };

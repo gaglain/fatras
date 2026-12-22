@@ -157,8 +157,8 @@ export const FrontDynamicPage: React.FC = () => {
 
       case 'text':
         return (
-          <div key={block.id} className="py-8 lg:py-12 px-4 bg-background">
-            <div className="container mx-auto max-w-4xl">
+          <div key={block.id} className="py-8 lg:py-12 px-4 md:px-10 bg-background">
+            <div className="max-w-3xl">
               <div 
                 className={`prose prose-lg max-w-none text-${content.alignment || 'left'}`}
                 style={{ 
@@ -308,12 +308,9 @@ export const FrontDynamicPage: React.FC = () => {
       <div className="min-h-screen">
         {/* En-tête de page si pas de bloc hero */}
         {!pageBlocks.some((b: PageBlock) => b.type === 'hero') && (
-          <div className="py-12 lg:py-16 px-4 bg-muted/30">
-            <div className="container mx-auto text-center">
-              <h1 className="text-3xl lg:text-4xl font-bold text-foreground">
-                {page.title}
-              </h1>
-            </div>
+          <div className="px-4 pt-12 md:px-10 md:pt-20">
+            <p className="eyebrow">Fatras</p>
+            <h1 className="mt-4 text-5xl md:text-7xl text-foreground">{page.title}</h1>
           </div>
         )}
 

@@ -3,8 +3,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Mail, Phone, MapPin, Send, Loader2 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Send, Loader2 } from 'lucide-react';
+import { useFrontShows } from '@/hooks/useFrontCatalog';
+import { withShow } from '@/lib/contactShow';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { z } from 'zod';
@@ -16,6 +18,8 @@ const contactFormSchema = z.object({
   subject: z.string().trim().min(2, 'Le sujet doit contenir au moins 2 caractères').max(200, 'Sujet trop long'),
   message: z.string().trim().min(10, 'Le message doit contenir au moins 10 caractères').max(5000, 'Message trop long')
 });
+
+const NO_SHOW = 'none';
 
 interface ContactInfo {
   email: string;
@@ -33,6 +37,8 @@ export const FrontContact: React.FC<{ embedded?: boolean }> = ({ embedded = fals
     message: ''
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showId, setShowId] = useState(NO_SHOW);
+  const { data: shows = [] } = useFrontShows();
   const [startedAt] = useState(() => Date.now());
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [contactInfo, setContactInfo] = useState<ContactInfo>({
@@ -102,8 +108,7 @@ export const FrontContact: React.FC<{ embedded?: boolean }> = ({ embedded = fals
           name: formData.name.trim(),
           email: formData.email.trim(),
           phone: formData.phone?.trim() || undefined,
-          subject: formData.subject.trim(),
-          message: formData.message.trim(),
+          ...withShow(shows.find((s) => s.id === showId)?.name, formData.subject.trim(), formData.message.trim()),
           elapsedMs: Date.now() - startedAt,
         }
       });
@@ -113,6 +118,7 @@ export const FrontContact: React.FC<{ embedded?: boolean }> = ({ embedded = fals
       if (data?.success) {
         toast.success('Message envoyé avec succès ! Nous vous répondrons rapidement.');
         setFormData({ name: '', email: '', phone: '', subject: '', message: '' });
+        setShowId(NO_SHOW);
       } else {
         throw new Error(data?.error || 'Erreur lors de l\'envoi');
       }
@@ -135,185 +141,106 @@ export const FrontContact: React.FC<{ embedded?: boolean }> = ({ embedded = fals
     }
   };
 
+  const field = 'rounded-none border-0 border-b border-border bg-transparent px-0 shadow-none focus-visible:ring-0 focus-visible:border-primary';
+  const Heading = embedded ? 'h2' : 'h1';
+
   return (
-    <div className={embedded ? 'py-16 md:py-24' : 'py-12'}>
-      <div className={embedded ? 'px-4 md:px-10' : 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'}>
-        {embedded ? (
-          <div className="mb-10">
-            <p className="eyebrow">Contact & programmation</p>
-            <h2 className="mt-4 text-4xl md:text-6xl text-foreground">Programmer un spectacle</h2>
-            <p className="mt-4 text-lg text-muted-foreground max-w-2xl">
-              Une date, une question, une demande de devis ? Écrivez-nous, nous vous répondrons rapidement.
-            </p>
+    <div className="px-4 py-16 md:px-10 md:py-24">
+      <div className="mb-10">
+        <p className="eyebrow">Contact & programmation</p>
+        <Heading className="mt-4 text-4xl md:text-6xl text-foreground">Programmer un spectacle</Heading>
+        <p className="mt-4 text-lg text-muted-foreground max-w-2xl">
+          Une date, une question, une demande de devis ? Choisissez le spectacle et écrivez-nous, nous vous répondrons rapidement.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 gap-12 lg:grid-cols-[2fr_1fr] lg:gap-20">
+        <form onSubmit={handleSubmit} className="space-y-7">
+          <div>
+            <Label htmlFor="contact-show" className="eyebrow">Spectacle souhaité</Label>
+            <Select value={showId} onValueChange={setShowId}>
+              <SelectTrigger id="contact-show" className={`${field} mt-1 h-12 text-lg`}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_SHOW}>Pas de spectacle précis</SelectItem>
+                {shows.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
-        ) : (
-          <div className="text-center mb-12 animate-fade-in">
-            <h1 className="text-4xl font-bold text-foreground mb-4">Contactez-nous</h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              Vous avez une question ? N'hésitez pas à nous contacter, nous vous répondrons rapidement.
-            </p>
+
+          <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
+            <div>
+              <Label htmlFor="name" className="eyebrow">Nom complet *</Label>
+              <Input id="name" name="name" placeholder="Votre nom" value={formData.name} onChange={handleChange} required
+                className={`${field} ${errors.name ? 'border-destructive' : ''}`} />
+              {errors.name && <p className="text-destructive text-sm mt-1">{errors.name}</p>}
+            </div>
+            <div>
+              <Label htmlFor="email" className="eyebrow">Email *</Label>
+              <Input id="email" name="email" type="email" placeholder="Votre email" value={formData.email} onChange={handleChange} required
+                className={`${field} ${errors.email ? 'border-destructive' : ''}`} />
+              {errors.email && <p className="text-destructive text-sm mt-1">{errors.email}</p>}
+            </div>
+            <div>
+              <Label htmlFor="phone" className="eyebrow">Téléphone</Label>
+              <Input id="phone" name="phone" type="tel" placeholder="06 12 34 56 78" value={formData.phone} onChange={handleChange}
+                className={`${field} ${errors.phone ? 'border-destructive' : ''}`} />
+              {errors.phone && <p className="text-destructive text-sm mt-1">{errors.phone}</p>}
+            </div>
+            <div>
+              <Label htmlFor="subject" className="eyebrow">Sujet *</Label>
+              <Input id="subject" name="subject" placeholder="Demande de date, devis, presse…" value={formData.subject} onChange={handleChange} required
+                className={`${field} ${errors.subject ? 'border-destructive' : ''}`} />
+              {errors.subject && <p className="text-destructive text-sm mt-1">{errors.subject}</p>}
+            </div>
           </div>
-        )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          <Card className="animate-fade-in" style={{ animationDelay: '100ms' }}>
-            <CardHeader>
-              <CardTitle className="text-2xl">Envoyez-nous un message</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="name">Nom complet *</Label>
-                    <Input
-                      id="name"
-                      name="name"
-                      placeholder="Votre nom"
-                      value={formData.name}
-                      onChange={handleChange}
-                      className={errors.name ? 'border-destructive' : ''}
-                      required
-                    />
-                    {errors.name && <p className="text-destructive text-sm mt-1">{errors.name}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="email">Email *</Label>
-                    <Input
-                      id="email"
-                      name="email"
-                      type="email"
-                      placeholder="Votre email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      className={errors.email ? 'border-destructive' : ''}
-                      required
-                    />
-                    {errors.email && <p className="text-destructive text-sm mt-1">{errors.email}</p>}
-                  </div>
-                </div>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label htmlFor="phone">Téléphone</Label>
-                    <Input
-                      id="phone"
-                      name="phone"
-                      type="tel"
-                      placeholder="06 12 34 56 78"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      className={errors.phone ? 'border-destructive' : ''}
-                    />
-                    {errors.phone && <p className="text-destructive text-sm mt-1">{errors.phone}</p>}
-                  </div>
-                  <div>
-                    <Label htmlFor="subject">Sujet *</Label>
-                    <Input
-                      id="subject"
-                      name="subject"
-                      placeholder="Sujet"
-                      value={formData.subject}
-                      onChange={handleChange}
-                      className={errors.subject ? 'border-destructive' : ''}
-                      required
-                    />
-                    {errors.subject && <p className="text-destructive text-sm mt-1">{errors.subject}</p>}
-                  </div>
-                </div>
-                
-                <div>
-                  <Label htmlFor="message">Message *</Label>
-                  <Textarea
-                    id="message"
-                    name="message"
-                    placeholder="Votre message"
-                    rows={6}
-                    value={formData.message}
-                    onChange={handleChange}
-                    className={errors.message ? 'border-destructive' : ''}
-                    required
-                  />
-                  {errors.message && <p className="text-destructive text-sm mt-1">{errors.message}</p>}
-                </div>
-                
-                <Button 
-                  type="submit" 
-                  className="w-full"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Envoi en cours...
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-4 w-4 mr-2" />
-                      Envoyer le message
-                    </>
-                  )}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
-
-          <div className="space-y-8 animate-fade-in" style={{ animationDelay: '200ms' }}>
-            {contactInfo.email && (
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center space-x-4">
-                    <div className="bg-primary/10 p-3 rounded-full">
-                      <Mail className="h-6 w-6 text-primary" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-lg text-foreground">Email</h3>
-                      <a href={`mailto:${contactInfo.email}`} className="text-primary hover:underline">
-                        {contactInfo.email}
-                      </a>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {contactInfo.phone && (
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center space-x-4">
-                    <div className="bg-primary/10 p-3 rounded-full">
-                      <Phone className="h-6 w-6 text-primary" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-lg text-foreground">Téléphone</h3>
-                      <a href={`tel:${contactInfo.phone}`} className="text-muted-foreground hover:text-primary transition-colors">
-                        {contactInfo.phone}
-                      </a>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-
-            {(contactInfo.address || contactInfo.city) && (
-              <Card>
-                <CardContent className="p-6">
-                  <div className="flex items-center space-x-4">
-                    <div className="bg-primary/10 p-3 rounded-full">
-                      <MapPin className="h-6 w-6 text-primary" />
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-lg text-foreground">Adresse</h3>
-                      <p className="text-muted-foreground">
-                        {contactInfo.address && <>{contactInfo.address}<br /></>}
-                        {contactInfo.city}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
+          <div>
+            <Label htmlFor="message" className="eyebrow">Message *</Label>
+            <Textarea id="message" name="message" placeholder="Date ou période souhaitée, lieu, jauge…" rows={5} value={formData.message} onChange={handleChange} required
+              className={`${field} resize-y ${errors.message ? 'border-destructive' : ''}`} />
+            {errors.message && <p className="text-destructive text-sm mt-1">{errors.message}</p>}
           </div>
-        </div>
+
+          <Button type="submit" disabled={isSubmitting} className="h-12 rounded-none px-8 text-xs font-semibold uppercase tracking-[0.14em]">
+            {isSubmitting ? (
+              <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Envoi en cours...</>
+            ) : (
+              <><Send className="h-4 w-4 mr-2" />Envoyer le message</>
+            )}
+          </Button>
+        </form>
+
+        <dl className="space-y-8 border-t border-border pt-8 lg:border-l lg:border-t-0 lg:pl-12 lg:pt-0">
+          {contactInfo.email && (
+            <div>
+              <dt className="eyebrow">Email</dt>
+              <dd className="mt-2 text-xl">
+                <a href={`mailto:${contactInfo.email}`} className="hover:text-primary break-all">{contactInfo.email}</a>
+              </dd>
+            </div>
+          )}
+          {contactInfo.phone && (
+            <div>
+              <dt className="eyebrow">Téléphone</dt>
+              <dd className="mt-2 text-xl">
+                <a href={`tel:${contactInfo.phone}`} className="hover:text-primary">{contactInfo.phone}</a>
+              </dd>
+            </div>
+          )}
+          {(contactInfo.address || contactInfo.city) && (
+            <div>
+              <dt className="eyebrow">Adresse</dt>
+              <dd className="mt-2 text-xl">
+                {contactInfo.address && <>{contactInfo.address}<br /></>}
+                {contactInfo.city}
+              </dd>
+            </div>
+          )}
+        </dl>
       </div>
     </div>
   );

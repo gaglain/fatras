@@ -27,6 +27,7 @@
 
 - [x] One-page home (mosaic with filters, Tournée, Musique, Compagnie, Contact), minimal header and footer; checked in the browser on desktop and mobile.
 - [x] Spotify / Deezer / Apple Music links and home texts editable in Gestion du site → Accueil (screen not opened signed-in; Spotify player not reachable from the sandbox).
-- [ ] Restyle the inner pages (show detail, /tournee, /biographie) to match the one-page look.
+- [x] Inner pages (catalogue, show detail with its four tabs, /tournee, free pages, contact) use the same header, footer and style; tour dates filter by show and name the show played; contact form lets the visitor pick a show (checked in the browser, desktop and mobile).
+- [ ] Contact-form messages are emailed but not stored: send-contact-form logs a foreign-key error when saving the submission (placeholder form id). Not fixed; offered to the user.
 - [ ] Legal pages (/mentions-legales, /cgv, /politique-confidentialite) return "Page non trouvée": they were never published as site pages. Waiting on: the user's legal texts.
 - [ ] Per-show streaming links (album/playlist on each show page).

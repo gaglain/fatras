@@ -1,154 +1,64 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Users, Plane } from 'lucide-react';
-import { supabase } from '@/integrations/supabase/client';
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowUpRight } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
-import { useScrollReveal } from '@/hooks/useScrollReveal';
+import { useFrontShows } from '@/hooks/useFrontCatalog';
 
-const ScrollRevealCard: React.FC<{ children: React.ReactNode; index: number }> = ({ children, index }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const isVisible = useScrollReveal(ref);
-  return (
-    <div 
-      ref={ref}
-      className={`transition-all duration-700 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}
-      style={{ transitionDelay: `${index * 120}ms` }}
-    >
-      {children}
-    </div>
-  );
-};
+const stripHtml = (html?: string | null) => (html || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 
 export const FrontArtists: React.FC = () => {
-  const [artists, setArtists] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    loadArtists();
-  }, []);
-
-  const loadArtists = async () => {
-    setLoading(true);
-    try {
-      // Charger depuis Supabase (centralized_artists)
-      const { data, error } = await supabase
-        .from('centralized_artists')
-        .select('*')
-        .eq('status', 'active')
-        .order('name');
-
-      if (error) throw error;
-      
-      // Mapper les données pour correspondre au format attendu
-      const mappedArtists = (data || []).map(artist => ({
-        id: artist.id,
-        slug: artist.slug,
-        name: artist.name,
-        genre: artist.genre,
-        bio: artist.bio || artist.short_description,
-        photo_url: artist.image || artist.logo_url || '/placeholder.svg',
-        website: artist.website,
-        contact_email: artist.contact_email,
-        contact_phone: artist.contact_phone,
-        is_touring: artist.is_touring
-      }));
-      
-      setArtists(mappedArtists);
-    } catch {
-      setArtists([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-lg text-muted-foreground">Chargement...</p>
-        </div>
-      </div>
-    );
-  }
+  const { data: shows = [], isLoading } = useFrontShows();
 
   return (
     <>
-      <SEOHead 
+      <SEOHead
         title="Spectacles de Rue Musicaux | Concert Théâtre & Théâtre de Rue - Fatras"
         description="Découvrez nos spectacles de rue musicaux : 'À L'Épreuve des Pavés' (concert-théâtre participatif) et 'Live Électrique' (spectacle musical de rue). Spectacles interactifs pour festivals et arts de la rue."
         keywords="spectacle de rue musical, spectacle musical de rue, concert théâtre, théâtre de rue musical, spectacle participatif, spectacle interactif public, spectacle arts de la rue, À L'Épreuve des Pavés, Live Électrique"
         url="https://fatras.net/artistes"
       />
-      <main className="min-h-screen py-12 px-4 bg-background">
-        <div className="container mx-auto">
-          <header className="text-center mb-12 animate-fade-in">
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-6">
-              Nos Spectacles de Rue Musicaux
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Concert-théâtre participatif, spectacle musical de rue interactif : découvrez nos créations pour festivals et arts de la rue.
-            </p>
-          </header>
-        
-        {artists.length > 0 ? (
-          <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" aria-label="Liste des spectacles">
-            {artists.map((artist, index) => (
-              <ScrollRevealCard key={artist.id} index={index}>
-                <article className="hover:shadow-lg transition-shadow">
-                  <Card>
-                    <CardContent className="p-6">
-                      {artist.photo_url && (
-                        <figure className="mb-4 bg-muted rounded-lg overflow-hidden">
-                          <img 
-                            src={artist.photo_url} 
-                            alt={`${artist.name} - Spectacle de rue musical`}
-                            className="w-full h-48 object-contain"
-                            loading="lazy"
-                          />
-                        </figure>
-                      )}
-                      <div className="text-center">
-                        <h2 className="text-xl font-semibold mb-2">{artist.name}</h2>
-                        <div className="flex items-center justify-center gap-2 mb-3">
-                          {artist.genre && (
-                            <Badge variant="outline">{artist.genre}</Badge>
-                          )}
-                          {artist.is_touring && (
-                            <Badge variant="secondary">
-                              <Plane className="h-3 w-3 mr-1" />
-                              En tournée
-                            </Badge>
-                          )}
-                        </div>
-                        {artist.bio && (
-                          <p className="text-muted-foreground text-sm mb-4">{artist.bio}</p>
-                        )}
-                        <a 
-                          href={`/artistes/${artist.slug || artist.id}`}
-                          className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
-                          aria-label={`Découvrir le spectacle ${artist.name}`}
-                        >
-                          Découvrir le spectacle
-                        </a>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </article>
-              </ScrollRevealCard>
+      <div className="py-12 md:py-20">
+        <header className="px-4 md:px-10">
+          <p className="eyebrow">Spectacles</p>
+          <h1 className="mt-4 text-5xl md:text-7xl">Nos spectacles</h1>
+          <p className="mt-4 max-w-2xl text-lg text-muted-foreground">
+            Concert-théâtre participatif, spectacle musical de rue interactif : nos créations pour festivals et arts de la rue.
+          </p>
+        </header>
+
+        {isLoading ? (
+          <div className="mt-10 grid grid-cols-1 px-4 md:grid-cols-2 md:px-10 lg:grid-cols-3" aria-busy="true">
+            <div className="aspect-[4/5] animate-pulse bg-muted" />
+            <div className="aspect-[4/5] animate-pulse bg-secondary" />
+          </div>
+        ) : shows.length === 0 ? (
+          <p className="mt-10 px-4 text-muted-foreground md:px-10">Nos spectacles seront bientôt présentés ici.</p>
+        ) : (
+          <section className="mt-10 grid grid-cols-1 px-4 md:grid-cols-2 md:px-10 lg:grid-cols-3" aria-label="Liste des spectacles">
+            {shows.map((show) => (
+              <Link key={show.id} to={`/artistes/${show.slug || show.id}`} aria-label={`Découvrir le spectacle ${show.name}`}
+                className="group relative block aspect-[4/5] overflow-hidden bg-muted">
+                {show.image && (
+                  <img src={show.image} alt={`${show.name} - Spectacle de rue musical`} loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                )}
+                <div className="absolute inset-0 flex flex-col justify-end bg-gradient-to-t from-foreground/90 via-foreground/25 to-transparent p-6 text-background md:p-8">
+                  <span className="text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-background/80">
+                    {[show.genre, show.is_touring ? 'En tournée' : null].filter(Boolean).join(' · ')}
+                  </span>
+                  <h2 className="mt-2 text-3xl leading-tight md:text-4xl">{show.name}</h2>
+                  {stripHtml(show.short_description) && (
+                    <p className="mt-3 line-clamp-3 text-sm text-background/85">{stripHtml(show.short_description)}</p>
+                  )}
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.14em]">
+                    Découvrir le spectacle<ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </Link>
             ))}
           </section>
-        ) : (
-          <div className="text-center text-muted-foreground py-16">
-            <Users className="h-16 w-16 mx-auto mb-6 text-muted-foreground/50" />
-            <h2 className="text-xl font-medium mb-2">Aucun spectacle disponible</h2>
-            <p>Nos spectacles de rue musicaux seront bientôt disponibles. Revenez nous voir !</p>
-          </div>
         )}
-        </div>
-      </main>
-      
+      </div>
     </>
   );
 };

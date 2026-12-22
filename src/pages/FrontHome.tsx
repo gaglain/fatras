@@ -1,15 +1,13 @@
 import React, { useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import { FrontLayout } from '@/components/FrontLayout';
 import { SEOHead } from '@/components/SEOHead';
-import { supabase } from '@/integrations/supabase/client';
 import { useOnePageSettings } from '@/hooks/useOnePageSettings';
 import { streamingPlatforms } from '@/components/front/onepage/StreamingLinks';
-import { OnePageHeader } from '@/components/front/onepage/OnePageHeader';
-import { OnePageFooter } from '@/components/front/onepage/OnePageFooter';
-import { MasonryGrid, MasonryEvent, MasonryShow } from '@/components/front/onepage/MasonryGrid';
+import { MasonryGrid } from '@/components/front/onepage/MasonryGrid';
+import { TourDates } from '@/components/front/onepage/TourDates';
+import { useFrontEvents, useFrontShows } from '@/hooks/useFrontCatalog';
 import { MusicSection } from '@/components/front/onepage/MusicSection';
 import { FrontContact } from './FrontContact';
 
@@ -19,36 +17,16 @@ const eyebrow = 'eyebrow';
 export const FrontHome: React.FC = () => {
   const { settings } = useOnePageSettings();
 
-  const shows = useQuery({
-    queryKey: ['front-onepage-shows'],
-    queryFn: async (): Promise<MasonryShow[]> => {
-      const { data, error } = await supabase
-        .from('centralized_artists')
-        .select('id, slug, name, genre, image, official_photos, is_touring')
-        .eq('status', 'active')
-        .order('is_touring', { ascending: false })
-        .order('name', { ascending: true });
-      if (error) throw error;
-      return data || [];
-    },
-    staleTime: 60_000,
-  });
+  const shows = useFrontShows();
+  const events = useFrontEvents();
+  const { hash } = useLocation();
 
-  const events = useQuery({
-    queryKey: ['front-onepage-events'],
-    queryFn: async (): Promise<MasonryEvent[]> => {
-      const { data, error } = await supabase
-        .from('events')
-        .select('id, title, start_date, city, venue, booking_url, artist:centralized_artists(name)')
-        .eq('status', 'confirmed')
-        .gte('start_date', new Date().toISOString())
-        .order('start_date', { ascending: true })
-        .limit(12);
-      if (error) throw error;
-      return (data || []) as MasonryEvent[];
-    },
-    staleTime: 60_000,
-  });
+  // Arrivée depuis une autre page sur une section (ex. /#tournee) : on y défile une fois le contenu chargé.
+  const ready = !shows.isLoading && !events.isLoading;
+  useEffect(() => {
+    if (!ready || !hash) return;
+    document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView();
+  }, [ready, hash]);
 
   // Défilement doux entre les sections, uniquement sur cette page.
   useEffect(() => {
@@ -63,7 +41,7 @@ export const FrontHome: React.FC = () => {
   const aboutLink = settings.aboutLinkUrl.trim();
 
   return (
-    <FrontLayout navigation={<OnePageHeader />} footer={<OnePageFooter settings={settings} />}>
+    <FrontLayout>
       <SEOHead
         title="Fatras - Spectacle de Rue Musical | Concert Théâtre & Arts de la Rue"
         description="Fatras, compagnie de spectacle de rue musical et concert-théâtre. Spectacles participatifs et interactifs pour festivals, arts de la rue. À L'Épreuve des Pavés, Live Électrique - réservez nos spectacles."
@@ -105,35 +83,9 @@ export const FrontHome: React.FC = () => {
             </Link>
           </div>
 
-          {events.isLoading ? (
-            <div className="mt-10 h-24 animate-pulse bg-muted" aria-busy="true" />
-          ) : eventList.length === 0 ? (
-            <p className="mt-10 border-t border-border py-8 text-muted-foreground">
-              Les prochaines dates seront annoncées ici.
-            </p>
-          ) : (
-            <ul className="mt-10 border-t border-border">
-              {eventList.map((event: any) => {
-                const date = new Date(event.start_date);
-                return (
-                  <li key={event.id} className="grid grid-cols-[5.5rem_1fr] items-baseline gap-x-4 gap-y-1 border-b border-border py-5 md:grid-cols-[12rem_1fr_1fr_auto] md:gap-x-8">
-                    <time dateTime={event.start_date} className="font-display text-xl md:text-2xl">
-                      {date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}
-                    </time>
-                    <span className="font-display text-xl md:text-2xl">{event.title}</span>
-                    <span className="col-start-2 text-muted-foreground md:col-start-auto">
-                      {[event.city || event.venue, event.artist?.name].filter(Boolean).join(' · ')}
-                    </span>
-                    {event.booking_url && /^https?:\/\//.test(event.booking_url) && (
-                      <a href={event.booking_url} target="_blank" rel="noopener noreferrer" className="col-start-2 inline-flex items-center gap-1 text-sm font-semibold uppercase tracking-[0.14em] text-primary md:col-start-auto">
-                        Billetterie<ArrowUpRight className="h-4 w-4" />
-                      </a>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
+          <div className="mt-8">
+            <TourDates events={eventList} shows={shows.data || []} loading={events.isLoading} limit={8} />
+          </div>
         </section>
 
         {hasMusic && <MusicSection settings={settings} />}

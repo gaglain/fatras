@@ -1,18 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Outlet, Link } from 'react-router-dom';
-import { DynamicFrontNavigation } from './DynamicFrontNavigation';
+import { Outlet } from 'react-router-dom';
+import { OnePageHeader } from './front/onepage/OnePageHeader';
+import { OnePageFooter } from './front/onepage/OnePageFooter';
 import { PublicChatWidget } from './PublicChatWidget';
 import { RGPDModule } from './RGPDModule';
 import { DeferredAnalytics } from './DeferredAnalytics';
-import { Facebook, Instagram, Twitter, Youtube, Linkedin } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
 interface FrontLayoutProps {
   children?: React.ReactNode;
-  /** Remplace l'en-tête habituel (page unique). */
-  navigation?: React.ReactNode;
-  /** Remplace le pied de page habituel (page unique). */
-  footer?: React.ReactNode;
 }
 
 interface WebsiteSettings {
@@ -32,7 +28,7 @@ interface WebsiteSettings {
   facebookPixelId?: string;
 }
 
-export const FrontLayout: React.FC<FrontLayoutProps> = ({ children, navigation, footer }) => {
+export const FrontLayout: React.FC<FrontLayoutProps> = ({ children }) => {
   const [settings, setSettings] = useState<WebsiteSettings>({
     siteName: 'Fatras',
     siteDescription: 'Chansons de rue et de Scène',
@@ -204,166 +200,14 @@ export const FrontLayout: React.FC<FrontLayoutProps> = ({ children, navigation, 
       />
       
       {/* Navigation dynamique synchronisée */}
-      {navigation ?? <DynamicFrontNavigation />}
+      <OnePageHeader />
       
       {/* Main Content */}
       <main className="flex-1" data-theme-element="main">
         {children || <Outlet />}
       </main>
       
-      {/* Footer */}
-      {footer ?? (
-      <footer 
-        className="front-footer py-8 px-4 mt-auto"
-        data-theme-element="footer"
-        style={{
-          backgroundColor: 'var(--site-footer-bg, #1f2937)',
-          color: 'var(--site-text-color, #ffffff)'
-        }}
-      >
-        <div className="container mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Contact Info */}
-            <div>
-              <h3 
-                className="font-semibold mb-4 text-lg"
-                style={{ color: 'var(--site-text-color, #ffffff)' }}
-              >
-                Contact
-              </h3>
-              <div className="space-y-2 text-sm">
-                <p style={{ color: 'var(--site-text-color, #e5e7eb)' }}>
-                  {settings.contactEmail}
-                </p>
-                <p style={{ color: 'var(--site-text-color, #e5e7eb)' }}>
-                  {settings.contactPhone}
-                </p>
-                <p style={{ color: 'var(--site-text-color, #e5e7eb)' }}>
-                  {settings.address}
-                </p>
-              </div>
-            </div>
-
-            {/* Social Links */}
-            <div>
-              <h3 
-                className="font-semibold mb-4 text-lg"
-                style={{ color: 'var(--site-text-color, #ffffff)' }}
-              >
-                Suivez-nous
-              </h3>
-              <div className="flex space-x-4">
-                {settings.socialLinks.facebook && (
-                  <a 
-                    href={settings.socialLinks.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="front-link hover:opacity-80 hover:scale-110 transition-transform"
-                    style={{ color: 'var(--site-link-color, #3b82f6)' }}
-                    title="Facebook"
-                  >
-                    <Facebook size={24} />
-                  </a>
-                )}
-                {settings.socialLinks.instagram && (
-                  <a 
-                    href={settings.socialLinks.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="front-link hover:opacity-80 hover:scale-110 transition-transform"
-                    style={{ color: 'var(--site-link-color, #3b82f6)' }}
-                    title="Instagram"
-                  >
-                    <Instagram size={24} />
-                  </a>
-                )}
-                {settings.socialLinks.twitter && (
-                  <a 
-                    href={settings.socialLinks.twitter}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="front-link hover:opacity-80 hover:scale-110 transition-transform"
-                    style={{ color: 'var(--site-link-color, #3b82f6)' }}
-                    title="Twitter"
-                  >
-                    <Twitter size={24} />
-                  </a>
-                )}
-                {settings.socialLinks.youtube && (
-                  <a 
-                    href={settings.socialLinks.youtube}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="front-link hover:opacity-80 hover:scale-110 transition-transform"
-                    style={{ color: 'var(--site-link-color, #3b82f6)' }}
-                    title="YouTube"
-                  >
-                    <Youtube size={24} />
-                  </a>
-                )}
-                {settings.socialLinks.linkedin && (
-                  <a 
-                    href={settings.socialLinks.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="front-link hover:opacity-80 hover:scale-110 transition-transform"
-                    style={{ color: 'var(--site-link-color, #3b82f6)' }}
-                    title="LinkedIn"
-                  >
-                    <Linkedin size={24} />
-                  </a>
-                )}
-              </div>
-            </div>
-
-            {/* Legal Links */}
-            <div>
-              <h3 
-                className="font-semibold mb-4 text-lg"
-                style={{ color: 'var(--site-text-color, #ffffff)' }}
-              >
-                Informations légales
-              </h3>
-              <div className="space-y-2 text-sm">
-                <div>
-                  <Link 
-                    to="/front/mentions-legales"
-                    className="front-link hover:opacity-80"
-                    style={{ color: 'var(--site-link-color, #3b82f6)' }}
-                  >
-                    Mentions légales
-                  </Link>
-                </div>
-                <div>
-                  <Link 
-                    to="/front/cgv"
-                    className="front-link hover:opacity-80"
-                    style={{ color: 'var(--site-link-color, #3b82f6)' }}
-                  >
-                    Conditions générales de vente
-                  </Link>
-                </div>
-                <div>
-                  <Link 
-                    to="/front/politique-confidentialite"
-                    className="front-link hover:opacity-80"
-                    style={{ color: 'var(--site-link-color, #3b82f6)' }}
-                  >
-                    Politique de confidentialité
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-          
-          <div className="border-t border-gray-600 mt-8 pt-8 text-center text-sm">
-            <p style={{ color: 'var(--site-text-color, #9ca3af)' }}>
-              © {new Date().getFullYear()} {settings.siteName}. Tous droits réservés.
-            </p>
-          </div>
-        </div>
-      </footer>
-      )}
+      <OnePageFooter />
 
       {/* Chat Widget */}
       <PublicChatWidget />
